@@ -61,7 +61,49 @@
       if (r.error) { msg.textContent = "E-mail ou senha não conferem."; return; }
       P.ir("cacto");
     });
+    const trocar = h("button", { type: "button", class: "btn", onclick: () => { P.limpar(raiz); telaCodigo(raiz); } }, "Entrar com código por e-mail");
+    form.append(h("p", { class: "fraco", text: "Prefere não usar senha?" }), trocar);
     raiz.append(cartao("Entrar no Cacto", form));
+  }
+
+  /* entrar com um código de 6 números que chega no e-mail (só pra conta que já existe no app) */
+  function telaCodigo(raiz) {
+    const email = h("input", { type: "email", autocomplete: "email", required: true });
+    const codigo = h("input", { type: "text", inputmode: "numeric", autocomplete: "one-time-code", maxlength: "10", placeholder: "123456" });
+    const msg = h("p", { class: "fraco", role: "status" });
+    const passo2 = h("div", { hidden: true }, P.campo("Código que chegou no e-mail", codigo),
+      h("button", { type: "button", class: "btn p", onclick: confirmar }, "Entrar"));
+    const enviar = h("button", { type: "submit", class: "btn p" }, "Enviar código");
+    const form = h("form", { class: "corpo", estilo: { "max-width": "380px" } },
+      h("p", { text: "Escreva o e-mail da sua conta do Cacto. Vou mandar um código de 6 números pra você entrar, sem senha." }),
+      P.campo("E-mail da sua conta do Cacto", email), enviar, passo2, msg,
+      h("button", { type: "button", class: "btn", onclick: () => { P.limpar(raiz); telaLogin(raiz); } }, "Voltar e entrar com senha"));
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!email.value.trim()) { msg.textContent = "Escreva o seu e-mail."; return; }
+      enviar.disabled = true; msg.textContent = "Enviando...";
+      const r = await cliente().auth.signInWithOtp({ email: email.value.trim(), options: { shouldCreateUser: false } });
+      enviar.disabled = false;
+      if (r.error) {
+        msg.textContent = /rate|seconds|too many/i.test(r.error.message || "")
+          ? "Muitos códigos em pouco tempo. Espere uns minutinhos e tente de novo."
+          : "Não consegui mandar o código. Confira se é o e-mail da sua conta do Cacto.";
+        return;
+      }
+      enviar.textContent = "Mandar outro código";
+      passo2.hidden = false; codigo.focus();
+      msg.textContent = "Código enviado! Olhe a sua caixa de entrada (e o spam).";
+    });
+    async function confirmar() {
+      const t = codigo.value.replace(/\D/g, "");
+      if (t.length < 6) { msg.textContent = "O código tem 6 números."; return; }
+      msg.textContent = "Conferindo...";
+      const r = await cliente().auth.verifyOtp({ email: email.value.trim(), token: t, type: "email" });
+      if (r.error) { msg.textContent = "Código errado ou vencido. Peça outro."; return; }
+      P.ir("cacto");
+    }
+    codigo.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); confirmar(); } });
+    raiz.append(cartao("Entrar com código", form));
   }
 
   async function sair() { try { await cliente().auth.signOut(); } catch (e) { /* segue */ } P.ir("cacto"); }
