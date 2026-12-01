@@ -136,6 +136,7 @@
     });
     menu.querySelectorAll(".item[data-aba]").forEach((b) => {
       const def = ABAS.find((a) => a[0] === b.dataset.aba);
+      if (!def) { b.remove(); return; }   /* aba nova com arquivo antigo no cache: some do menu em vez de travar o painel */
       b.append(P.ic(def[2]), h("span", { text: def[1] }));
       b.addEventListener("click", () => ir(def[0]));
     });
