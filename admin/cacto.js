@@ -45,6 +45,15 @@
   const cartao = (titulo, corpo, extra) => h("section", { class: "cartao-bloco secao" },
     h("div", { class: "bloco-cab" }, h("h2", { text: titulo }), extra || null), h("div", { class: "corpo" }, corpo));
   const pct = (a, b) => (b ? Math.round((a / b) * 100) + "%" : "0%");
+  /* tabela simples: cabeçalhos, linhas (texto) e quais colunas são números (alinhadas à direita) */
+  function tabela(cab, linhas, colsNum, vazio) {
+    const ehNum = (i) => (colsNum || []).includes(i);
+    return h("div", { class: "rolagem" }, h("table", { class: "tabela" },
+      h("thead", null, h("tr", null, ...cab.map((t, i) => h("th", { class: ehNum(i) ? "num" : null, text: t })))),
+      h("tbody", null, ...(linhas.length ? linhas.map((l) => h("tr", { class: l[0] === "Total" ? "grupo" : null },
+        ...l.map((v, i) => h("td", { class: ehNum(i) ? "num" : null, text: String(v) }))))
+        : [h("tr", null, h("td", { colspan: String(cab.length), class: "fraco", text: vazio || "Nada por enquanto." }))]))));
+  }
 
   /* ---------- entrar com a conta do app ---------- */
   function telaLogin(raiz, erro) {
@@ -126,6 +135,25 @@
         metrica("Compras avulsas", P.numero(d.compras), P.numero(d.pesquisa) + " respostas da pesquisa")),
       h("div", { class: "secao" }, botoes));
 
+    /* visão geral por período e funil: sempre montados, mesmo zerados */
+    const n = (v) => P.numero(v || 0);
+    raiz.append(
+      cartao("Visão geral", tabela(["", "Hoje", "7 dias", "30 dias", "Total"], [
+        ["Contas criadas", n(d.contas_hoje), n(d.contas_7d), n(d.contas_30d), n(d.contas)],
+        ["Usaram o app", n(d.ativas_hoje), n(d.ativas_7d), n(d.ativas_30d), "–"],
+        ["Instalaram no celular", "–", "–", "–", n(d.instaladas)],
+        ["Assinantes Plus ativos", "–", "–", "–", n(d.plus)],
+        ["Compras avulsas", "–", "–", "–", n(d.compras)],
+        ["Respostas da pesquisa", "–", "–", "–", n(d.pesquisa)]
+      ], [1, 2, 3, 4])),
+      cartao("Do cadastro até a compra", tabela(["Etapa", "Pessoas", "Das contas"], [
+        ["1. Criou a conta", n(d.contas), d.contas ? "100%" : "0%"],
+        ["2. Usou nos últimos 7 dias", n(d.ativas_7d), pct(d.ativas_7d, d.contas)],
+        ["3. Instalou no celular", n(d.instaladas), pct(d.instaladas, d.contas)],
+        ["4. Assina o Plus", n(d.plus), pct(d.plus, d.contas)],
+        ["5. Comprou algo avulso", n(clientes.filter((c) => (c.compras || []).length).length), pct(clientes.filter((c) => (c.compras || []).length).length, d.contas)]
+      ], [1, 2])));
+
     /* cadastro das clientes, com busca e planilha */
     const busca = h("input", { type: "search", placeholder: "Buscar por e-mail", "aria-label": "Buscar cliente por e-mail" });
     const corpoTabela = h("tbody");
@@ -157,29 +185,32 @@
           h("thead", null, h("tr", null, ...["E-mail", "Criou a conta", "Último uso", "Nível", "Gotas", "No celular", "Plus", "Compras"].map((t, i) => h("th", { class: i === 4 ? "num" : null, text: t })))),
           corpoTabela))), baixar));
 
-    /* pagou na Kiwify mas ainda não criou a conta com esse e-mail */
-    if (semConta.length) {
-      raiz.append(cartao("Pagou mas ainda não criou a conta (" + semConta.length + ")",
-        h("div", null,
-          h("p", { class: "fraco", text: "Essas pessoas compraram na Kiwify, mas não existe conta no app com o mesmo e-mail. Vale mandar uma mensagem explicando que é só criar a conta em cactougc.com.br com esse e-mail." }),
-          h("div", { class: "rolagem" }, h("table", { class: "tabela" },
-            h("thead", null, h("tr", null, h("th", { text: "E-mail" }), h("th", { text: "Plus" }), h("th", { text: "Compras" }))),
-            h("tbody", null, ...semConta.map((s) => h("tr", null, h("td", { text: s.email }),
-              h("td", { text: s.plus ? "Sim, " + nomePlano(s.plano) : "Não" }),
-              h("td", { text: (s.compras || []).map((x) => nomeProduto(x.produto)).join(", ") || "Nenhuma" })))))))));
-    }
+    /* pagou na Kiwify mas ainda não criou a conta com esse e-mail (sempre aparece) */
+    raiz.append(cartao("Pagou mas ainda não criou a conta (" + semConta.length + ")",
+      h("div", null,
+        h("p", { class: "fraco", text: "Quem comprou na Kiwify mas não tem conta no app com o mesmo e-mail. Vale mandar uma mensagem explicando que é só criar a conta em cactougc.com.br com esse e-mail." }),
+        tabela(["E-mail", "Plus", "Compras"], semConta.map((s) => [s.email, s.plus ? "Sim, " + nomePlano(s.plano) : "Não",
+          (s.compras || []).map((x) => nomeProduto(x.produto)).join(", ") || "Nenhuma"]), [], "Ninguém por enquanto."))));
 
-    /* compras por produto e contas novas por dia */
-    const porProduto = Object.entries(d.compras_produto || {}).sort((a, b) => b[1] - a[1]);
+    /* tabelas por produto, plano, nível e dia: todas as linhas aparecem, mesmo com zero */
+    const cp = d.compras_produto || {};
+    const linhasProdutos = Object.keys(PRODUTOS).map((id) => [PRODUTOS[id], cp[id] || 0])
+      .concat(Object.keys(cp).filter((id) => !PRODUTOS[id]).map((id) => [nomeProduto(id), cp[id]]))
+      .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], "pt-BR"));
+    const totalCompras = linhasProdutos.reduce((s, l) => s + l[1], 0);
+    const nv = d.niveis || {};
     const dias = (d.novas_por_dia || []).slice().reverse();
     raiz.append(
-      h("div", { class: "secao", estilo: { display: "grid", "grid-template-columns": "repeat(auto-fit,minmax(260px,1fr))", gap: "14px" } },
-        cartao("Compras por produto", porProduto.length
-          ? h("div", { class: "rolagem" }, h("table", { class: "tabela" }, h("tbody", null,
-              ...porProduto.map(([id, n]) => h("tr", null, h("td", { text: nomeProduto(id) }), h("td", { class: "num", text: P.numero(n) }))))))
-          : h("div", { class: "vazio", text: "Nenhuma compra avulsa ainda." })),
-        cartao("Contas novas por dia (14 dias)", h("div", { class: "rolagem" }, h("table", { class: "tabela" }, h("tbody", null,
-          ...dias.map((x) => h("tr", null, h("td", { text: P.fmtData(x.dia) }), h("td", { class: "num", text: P.numero(x.n) })))))))),
+      h("div", { class: "secao", estilo: { display: "grid", "grid-template-columns": "repeat(auto-fit,minmax(280px,1fr))", gap: "14px", "align-items": "start" } },
+        cartao("Compras por produto", tabela(["Produto", "Vendas"],
+          linhasProdutos.map((l) => [l[0], n(l[1])]).concat([["Total", n(totalCompras)]]), [1])),
+        h("div", null,
+          cartao("Assinantes Plus", tabela(["Plano", "Ativos"], [
+            ["Mensal (R$ 19,90)", n(d.plus_mes)], ["Anual (R$ 127)", n(d.plus_ano)], ["Total", n(d.plus)]], [1])),
+          cartao("Nível das criadoras", tabela(["Nível", "Contas"], [
+            ["Iniciante", n(nv.ini)], ["Em crescimento", n(nv.cres)], ["Avançada", n(nv.avan)], ["Ainda no questionário", n(nv.sem)]], [1]))),
+        cartao("Contas novas por dia (14 dias)", tabela(["Dia", "Contas"],
+          dias.map((x) => [P.fmtData(x.dia), n(x.n)]), [1]))),
       h("p", { class: "fraco secao", text: "\"Usaram\" conta quem abriu o app e mexeu em alguma coisa (vale o último uso de cada conta). \"Instalaram no celular\" conta quem abriu o Cacto pelo ícone da tela inicial; essa contagem começou em 01/12/2026. A sua própria conta não entra nos números." }));
   }
 
