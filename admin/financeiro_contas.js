@@ -26,7 +26,43 @@
         é igual ao que cai (vem arredondado, às vezes junta vendas), então, se o extrato daquela conta já foi
         importado até depois do dia previsto, a conta é dada como recebida no dia previsto.
      O que foi feito fica escrito na observação da conta, com o lançamento do extrato usado. */
+  /* ---------- venda cancelada: a nota de devolução tira o recebimento previsto ----------
+     A planilha de previstos do Mercado Pago não diz o produto, só dia e valor (o preço cheio da venda).
+     Então: nota de devolução de venda autorizada com o mesmo valor (±R$ 1 ou 2%), emitida depois que a
+     planilha foi importada (a partir de 7 dias antes) e até 10 dias depois do dia previsto, apaga aquele
+     previsto. Cada nota só desconta uma vez (lista guardada em fin_config "devolucoes_descontadas"). */
+  F.descontarDevolucoes = async function (ctx) {
+    if (!ctx.lancs || !ctx.notas) return 0;
+    const usadas = new Set(String((ctx.cfg && ctx.cfg.devolucoes_descontadas) || "").split(",").filter(Boolean));
+    const devs = ctx.notas.filter((n) => n.tipo === "entrada" && n.devolucao && n.status === "autorizada" && !usadas.has(String(n.id)))
+      .sort((a, b) => (a.data_emissao < b.data_emissao ? -1 : 1));
+    const prev = ctx.lancs.filter((l) => l.tipo === "receber" && !l.pagamento && /recebimento previsto/i.test(l.obs || ""));
+    if (!devs.length || !prev.length) return 0;
+    const tirar = [], novas = [];
+    for (const n of devs) {
+      const v = Number(n.valor_total) || 0, tol = Math.max(1, v * 0.02);
+      const cands = prev.filter((l) => !tirar.some((t) => t.l === l) && Math.abs(l.valor - v) <= tol &&
+        n.data_emissao >= F.somarDias(String(l.criado_em || l.vencimento).slice(0, 10), -7) && n.data_emissao <= F.somarDias(l.vencimento, 10));
+      const l = cands.sort((a, b) => Math.abs(a.valor - v) - Math.abs(b.valor - v) || (a.vencimento < b.vencimento ? -1 : 1))[0];
+      if (l) { tirar.push({ l, n }); novas.push(String(n.id)); }
+    }
+    if (!tirar.length) return 0;
+    let feitas = 0;
+    const ok = [];
+    for (const t of tirar) {
+      const r = await window.sb.from("fin_lancamentos").delete().eq("id", t.l.id).is("pagamento", null);
+      if (!r.error) { feitas++; ok.push(String(t.n.id)); }
+    }
+    if (ok.length && ctx.salvarCfg) await ctx.salvarCfg("devolucoes_descontadas", Array.from(usadas).concat(ok).join(","));
+    const fora = new Set(tirar.filter((t) => ok.includes(String(t.n.id))).map((t) => t.l));
+    ctx.lancs = ctx.lancs.filter((l) => !fora.has(l));
+    if (feitas) P.toast(feitas + (feitas === 1 ? " recebimento previsto saiu" : " recebimentos previstos saíram") + " de Contas a receber por causa de nota de devolução: " +
+      tirar.filter((t) => fora.has(t.l)).map((t) => "NF " + (t.n.numero || "") + " (" + F.dinheiro(t.n.valor_total) + ")").join(", ") + ".");
+    return feitas;
+  };
+
   F.baixaAutomatica = async function (ctx) {
+    await F.descontarDevolucoes(ctx);
     if (!ctx.extratoOk || !ctx.extrato || !ctx.extrato.length || !ctx.lancs) return 0;
     const abertas = ctx.lancs.filter((l) => !l.pagamento && l.vencimento).sort((a, b) => (a.vencimento < b.vencimento ? -1 : 1));
     if (!abertas.length) return 0;
