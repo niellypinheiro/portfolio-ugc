@@ -255,8 +255,7 @@
       const proj = saldo + soma(F.receber(ctx).filter((l) => !l.pagamento && l.vencimento <= em30), (l) => l.valor) - soma(F.pagar(ctx).filter((l) => !l.pagamento && l.vencimento <= em30), (l) => l.valor);
       if (proj < 0) a.push({ n: "ruim", t: "O saldo projetado para os próximos 30 dias fica negativo (" + F.dinheiro(proj) + "). Antecipe decisões de caixa.", tela: "caixa" });
     }
-    const pend = ctx.notas.filter((n) => n.status === "autorizada" && !n.conferida).length;
-    if (pend) a.push({ n: "aviso", t: pend + (pend === 1 ? " nota fiscal ainda não foi conferida." : " notas fiscais ainda não foram conferidas."), tela: "notas" });
+    /* notas vêm do XML oficial: não pedimos mais "conferir" uma por uma */
     const meta = F.metaDoMes(ctx, hoje.slice(0, 7));
     if (meta && meta.faturamento > 0) {
       const mm = F.metricas(ctx, F.limitesDoMes(hoje.slice(0, 7)).ini, F.limitesDoMes(hoje.slice(0, 7)).fim);
@@ -342,11 +341,6 @@
       if (!r.ok) return false;
       P.toast("Nota apagada"); ctx.recarregar();
     } });
-    botoes.push({ texto: n.conferida ? "Desmarcar conferência" : "Marcar como conferida", classe: "p", aoClicar: async () => {
-      const r = await P.gravar(() => window.sb.from("fin_notas").update({ conferida: !n.conferida }).eq("id", n.id));
-      if (!r.ok) return false;
-      P.toast(n.conferida ? "Conferência desmarcada" : "Nota conferida"); ctx.recarregar();
-    } });
     P.modal({ titulo: "Nota " + (n.numero || "") + (n.serie ? " (série " + n.serie + ")" : ""), corpo, botoes, larga: true });
     const r = await P.carregar("fin_nota_itens", (t) => t.select("*").eq("nota_id", n.id).order("descricao"));
     const itens = r.ok ? r.dados : [];
@@ -398,13 +392,12 @@
       let l = doPeriodo.filter((n) => (e.tipo === "todas" || n.tipo === e.tipo) && (e.status === "todas" || (e.status === "pend" ? n.status === "autorizada" && !n.conferida : n.status === e.status)));
       if (q) l = l.filter((n) => P.semAcento([n.numero, n.emitente_nome, n.destinatario_nome, n.emitente_doc, n.destinatario_doc, n.chave].join(" ")).includes(q));
       l = l.slice().sort((a, b) => (a.data_emissao < b.data_emissao ? 1 : -1));
-      F.anexar(tabelaBox, F.tabela(["Data", "Tipo", "Número", "Cliente / fornecedor", { t: "Valor", num: true }, "Pagamento", "Situação", "Conferida"].concat(empresas.size > 1 ? ["Empresa"] : []),
+      F.anexar(tabelaBox, F.tabela(["Data", "Tipo", "Número", "Cliente / fornecedor", { t: "Valor", num: true }, "Pagamento", "Situação"].concat(empresas.size > 1 ? ["Empresa"] : []),
         l.slice(0, 300).map((n) => h("tr", { class: "clicavel", onclick: () => abrirNota(ctx, n) },
           h("td", { class: "nw", text: P.fmtData(n.data_emissao) }), h("td", { class: "nw", text: rotuloTipo(n) }), h("td", { class: "nw", text: n.numero || "" }),
           h("td", { class: "truncar", title: nomeParte(n), text: nomeParte(n) }), h("td", { class: "num", text: F.dinheiro(n.valor_total) }),
           h("td", { class: "nw", text: n.forma_pagamento || "" }),
           h("td", null, F.pilulaStatus(n.status === "autorizada" ? "Autorizada" : n.status === "cancelada" ? "Cancelada" : n.status === "denegada" ? "Denegada" : "Recusada", n.status === "autorizada" ? "ok" : "ruim")),
-          h("td", null, n.conferida ? F.pilulaStatus("Conferida", "ok") : F.pilulaStatus("Pendente", "aviso")),
           empresas.size > 1 ? h("td", { class: "truncar", style: "max-width:160px", title: nomeEmpresa(n), text: nomeEmpresa(n) }) : null)),
         doPeriodo.length ? "Nenhuma nota com esse filtro." : "Nenhuma nota neste período. Use o botão Importar notas para trazer os XML."),
         l.length > 300 ? h("p", { class: "fraco", text: "Mostrando as 300 notas mais recentes de " + l.length + ". Use a busca ou mude o período." }) : null);
@@ -413,7 +406,7 @@
     raiz.append(h("div", { class: "ferramentas", style: "margin-top:14px" },
       h("div", { class: "busca" }, P.ic("busca"), busca),
       filtro("Tipo", "tipo", e.tipo, [["todas", "Todas"], ["entrada", "Compras"], ["saida", "Vendas"]]),
-      filtro("Situação", "status", e.status, [["todas", "Todas"], ["pend", "Pendentes de conferência"], ["cancelada", "Canceladas"]]),
+      filtro("Situação", "status", e.status, [["todas", "Todas"], ["autorizada", "Autorizadas"], ["cancelada", "Canceladas"]]),
       empresas.size > 1 ? h("select", { "aria-label": "Empresa", onchange: (ev) => { e.empresa = ev.target.value; ctx.desenhar(); } },
         h("option", { value: "todas", text: "As duas empresas juntas", selected: e.empresa === "todas" }),
         Array.from(empresas.entries()).map(([doc, nome]) => h("option", { value: doc, text: nome + " (" + F.fmtDoc(doc) + ")", selected: e.empresa === doc }))) : null,
@@ -621,6 +614,7 @@
         ctx.notas = rn.dados.map((n) => numerar(n, ["valor_produtos", "valor_frete", "valor_desconto", "valor_outros", "valor_total", "valor_icms", "valor_pis", "valor_cofins", "valor_ipi", "valor_tributos"]));
         ctx.lancs = rl.dados.map((l) => numerar(l, ["valor"]));
         ctx.cfg = {}; (rc.ok ? rc.dados : []).forEach((c) => { ctx.cfg[c.chave] = c.valor; });
+        if (ctx.tabelasOk && F.baixaAutomatica) { try { await F.baixaAutomatica(ctx); } catch (e) { /* se falhar, as contas só ficam em aberto */ } }
       }
       async function carregarItens() {
         if (carregandoItens || ctx.itens !== null || !ctx.tabelasOk) return;
