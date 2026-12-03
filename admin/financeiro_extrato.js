@@ -294,6 +294,9 @@
         let lido;
         try { lido = await lerArquivo(a); }
         catch (e) { falhas.push(a.name + ": " + (e && /carregar|PDF/i.test(e.message || "") ? e.message : "não consegui abrir o arquivo.")); continue; }
+        if (lido && lido.itens.length && F.pareceRecebimentosPrevistos && lido.itens.some((x) => F.pareceRecebimentosPrevistos([[x.descricao]]))) {
+          falhas.push(a.name + ": é o relatório de recebimentos PREVISTOS do Mercado Pago (dinheiro que ainda vai cair), não extrato. Suba pelo botão \"Importar planilha\" ou pela tela Contas a receber."); continue;
+        }
         if (!lido || !lido.itens.length) { falhas.push(a.name + ": não achei lançamentos de extrato (precisa de data, descrição e valor)." + (/\.pdf$/i.test(a.name) ? " Se for PDF escaneado (foto), não dá para ler: baixe o OFX ou o Excel." : "")); continue; }
         lidos.push({ nome: a.name, lido });
         if (!conta.value.trim()) conta.value = sugerirConta(a.name, lido);
