@@ -95,6 +95,11 @@
     return padrao;
   }
 
+  /* Mercado Pago, relatório "Recebimentos previstos" (Data;Valor;Descrição, "Liberação de dinheiro prevista entre 13h e 14h"):
+     é dinheiro que AINDA VAI cair, então vira conta a receber em aberto (e não extrato) */
+  F.pareceRecebimentosPrevistos = (linhas) => linhas.slice(0, 60)
+    .some((l) => /liberacao de dinheiro prevista|dinheiro a liberar|recebimentos? previstos?/.test(norm(l.join(" ")).toLowerCase()));
+
   async function lerArquivo(arquivo) {
     let linhas;
     if (/\.xlsx?$/i.test(arquivo.name)) {
@@ -143,6 +148,8 @@
       if (idx.vencimento === -1 && idx.data !== -1) idx.vencimento = idx.data;
       const celula = (l, k) => (idx[k] === -1 ? "" : l[idx[k]]);
       const ok = [], invalidas = [];
+      const mp = F.pareceRecebimentosPrevistos(linhas);
+      lido.mp = mp;
       linhas.slice(ic + 1).forEach((l, n) => {
         const desc = String(celula(l, "descricao") == null ? "" : celula(l, "descricao")).trim();
         const valor = valorNum(celula(l, "valor")), venc = dataIso(celula(l, "vencimento")), pago = dataIso(celula(l, "pagamento"));
@@ -152,6 +159,12 @@
         if (!desc) { invalidas.push("Linha " + num + ": falta a descrição."); return; }
         if (isNaN(valor)) { invalidas.push("Linha " + num + " (" + desc.slice(0, 30) + "): valor não entendido."); return; }
         if (!venc && !pago) { invalidas.push("Linha " + num + " (" + desc.slice(0, 30) + "): falta a data de vencimento."); return; }
+        if (mp) {   /* recebimento previsto do Mercado Pago: sempre a receber, em aberto, vencendo no dia previsto */
+          const d = /^mercado pago/i.test(desc) ? desc : "Mercado Pago: " + desc;
+          ok.push({ tipo: "receber", descricao: d.slice(0, 200), pessoa: "Mercado Pago", categoria: "Marketplace", valor, vencimento: venc || pago, pagamento: null,
+            forma: null, conta: "Mercado Pago", obs: "Recebimento previsto (planilha " + (lido.nome || "do Mercado Pago") + ", importada em " + P.fmtData(F.hoje()) + ")" });
+          return;
+        }
         const tipo = idx.tipo !== -1 ? tipoDaLinha(celula(l, "tipo"), tipoBase) : tipoBase;
         let pagamento = pago;
         const sit = norm(celula(l, "situacao"));
@@ -179,6 +192,7 @@
           h("div", null, h("b", { text: String(pagar.length) }), h("span", { text: "a pagar (" + F.dinheiro(F.soma(pagar, (x) => x.valor)) + ")" })),
           h("div", null, h("b", { text: String(receber.length) }), h("span", { text: "a receber (" + F.dinheiro(F.soma(receber, (x) => x.valor)) + ")" })),
           h("div", null, h("b", { text: String(p.repetidas.length) }), h("span", { text: "já estavam lançadas" }))),
+        lido.mp ? h("p", { class: "dica", text: "Reconheci o relatório de recebimentos previstos do Mercado Pago: cada linha vira uma conta a receber em aberto, vencendo no dia em que o dinheiro deve ser liberado. Quando ele cair no extrato, é só marcar a conta como recebida." }) : null,
         h("p", { class: "dica", text: "Colunas que reconheci: " + (reconhecidas.map((k) => NOMES[k]).join(", ") || "nenhuma") + "." + (lido.aba ? " (aba \"" + lido.aba + "\")" : "") }),
         p.idx.valor === -1 || (p.idx.vencimento === -1 && p.idx.pagamento === -1) ? h("p", { class: "aviso-pagina erro", text: "Não achei a coluna de valor ou de vencimento. Confira os títulos da primeira linha (por exemplo: Valor e Vencimento) ou baixe o modelo." }) : null,
         p.invalidas.length ? h("div", { class: "aviso-pagina" }, h("b", { text: p.invalidas.length + " linha(s) não serão importadas" }), p.invalidas.slice(0, 5).map((t) => h("p", { text: t })), p.invalidas.length > 5 ? h("p", { text: "e mais " + (p.invalidas.length - 5) + "..." }) : null) : null,
@@ -190,7 +204,7 @@
     async function ler(arquivo) {
       if (!arquivo) return;
       progresso.textContent = "Lendo a planilha...";
-      try { lido = await lerArquivo(arquivo); }
+      try { lido = await lerArquivo(arquivo); lido.nome = arquivo.name; }
       catch (e) { progresso.textContent = ""; P.toast(e && /carregar/.test(e.message || "") ? e.message : "Não consegui ler esse arquivo. Confira se é uma planilha Excel ou CSV.", true); return; }
       if (lido.linhas.length < 2) { progresso.textContent = ""; lido = null; P.toast("Não encontrei linhas com contas nessa planilha.", true); return; }
       progresso.textContent = (lido.linhas.length - 1) + " linha(s) lidas de " + arquivo.name + ".";
