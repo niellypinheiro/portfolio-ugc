@@ -18,6 +18,54 @@
   }
   F.lerValor = lerValor;
 
+  /* ---------- baixa automática pelo extrato (sem confirmar nada à mão) ----------
+     Roda sempre que o Financeiro carrega. Para cada conta em aberto:
+     1) acha no extrato um lançamento do mesmo valor (receber = entrada, pagar = saída) perto do vencimento
+        e marca a conta como paga/recebida na data dele;
+     2) recebimento previsto do Mercado Pago (planilha "Recebimentos previstos"): o valor previsto nem sempre
+        é igual ao que cai (vem arredondado, às vezes junta vendas), então, se o extrato daquela conta já foi
+        importado até depois do dia previsto, a conta é dada como recebida no dia previsto.
+     O que foi feito fica escrito na observação da conta, com o lançamento do extrato usado. */
+  F.baixaAutomatica = async function (ctx) {
+    if (!ctx.extratoOk || !ctx.extrato || !ctx.extrato.length || !ctx.lancs) return 0;
+    const abertas = ctx.lancs.filter((l) => !l.pagamento && l.vencimento).sort((a, b) => (a.vencimento < b.vencimento ? -1 : 1));
+    if (!abertas.length) return 0;
+    const nc = (s) => P.semAcento(String(s || "")).toLowerCase().replace(/\s+/g, " ").trim();
+    const usados = new Set();
+    ctx.lancs.forEach((l) => { const m = /\[extrato:([^\]]+)\]/.exec(l.obs || ""); if (m) usados.add(m[1]); });
+    const fimDaConta = {};
+    ctx.extrato.forEach((x) => { const c = nc(x.conta); if (!fimDaConta[c] || x.data > fimDaConta[c]) fimDaConta[c] = x.data; });
+    const baixas = [];
+    for (const l of abertas) {
+      const previsto = /recebimento previsto/i.test(l.obs || ""), sinal = l.tipo === "receber" ? 1 : -1;
+      const ini = F.somarDias(l.vencimento, -3), ate = F.somarDias(l.vencimento, 5);
+      const tol = previsto ? Math.max(1, l.valor * 0.02) : 0.01;
+      const cands = ctx.extrato.filter((x) => !usados.has(String(x.id)) && Math.sign(x.valor) === sinal && x.data >= ini && x.data <= ate &&
+        Math.abs(Math.abs(x.valor) - l.valor) <= tol && (!l.conta || nc(x.conta) === nc(l.conta) || !previsto));
+      const dist = (x) => Math.abs(Math.abs(x.valor) - l.valor) * 1000 + Math.abs(new Date(x.data) - new Date(l.vencimento)) / 864e5;
+      const x = cands.sort((a, b) => dist(a) - dist(b))[0];
+      if (x) {
+        usados.add(String(x.id));
+        baixas.push({ l, pagamento: x.data, nota: "Baixa automática pelo extrato: " + P.fmtData(x.data) + ", " + F.dinheiro(Math.abs(x.valor)) + ", \"" + String(x.descricao || "").slice(0, 60) + "\" [extrato:" + x.id + "]" });
+        continue;
+      }
+      const fim = previsto && l.conta ? fimDaConta[nc(l.conta)] : null;
+      if (fim && fim > l.vencimento) baixas.push({ l, pagamento: l.vencimento, nota: "Baixa automática: o extrato do " + l.conta + " já foi importado até " + P.fmtData(fim) + ", depois do dia previsto." });
+    }
+    if (!baixas.length) return 0;
+    let feitas = 0;
+    for (let i = 0; i < baixas.length; i += 20) {
+      const res = await Promise.all(baixas.slice(i, i + 20).map((b) => {
+        const obs = ((b.l.obs ? b.l.obs + "\n" : "") + b.nota).slice(0, 1000);
+        return window.sb.from("fin_lancamentos").update({ pagamento: b.pagamento, obs }).eq("id", b.l.id).is("pagamento", null)
+          .then((r) => { if (!r.error) { b.l.pagamento = b.pagamento; b.l.obs = obs; feitas++; } });
+      }));
+      void res;
+    }
+    if (feitas) P.toast(feitas + (feitas === 1 ? " conta foi baixada" : " contas foram baixadas") + " automaticamente pelo extrato.");
+    return feitas;
+  };
+
   /* ---------- formulário de uma conta ---------- */
   function abrirFormulario(ctx, tipo, lanc, padrao) {
     const novo = !lanc, pagar = tipo === "pagar";
