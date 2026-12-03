@@ -55,6 +55,8 @@
     if (todas.some((l) => F.pareceAmazon && F.pareceAmazon(l))) return "amazon";
     if (todas.some((l) => F.pareceMercadoLivre && F.pareceMercadoLivre(l))) return "ml";
     if (todas.some((l) => F.pareceVendasLoja && F.pareceVendasLoja(l))) return "loja";
+    /* antes do extrato: "Recebimentos previstos" do Mercado Pago também tem Data/Valor/Descrição, mas é dinheiro a receber */
+    if (todas.some((l) => F.pareceRecebimentosPrevistos && F.pareceRecebimentosPrevistos(l))) return "previstos";
     if (todas.some(pareceContas)) return "contas";
     if (todas.some((l) => F.pareceExtrato && F.pareceExtrato(l))) return "extrato";
     if (todas.some((l) => F.pareceRelatorioCanal && F.pareceRelatorioCanal(l))) return "canal";
@@ -127,6 +129,7 @@
         if (tipo === "cte") { aviso.textContent = "Identifiquei: fretes (CT-e). Abrindo..."; irPara("cte", arquivos); return; }
         if (tipo === "extrato" && !xmls.length) { aviso.textContent = "Identifiquei: extrato bancário. Abrindo..."; irPara("extrato", planilhas); return; }
         if (planilhas.length + xmls.length > 1) { aviso.textContent = "Escolha um tipo de arquivo por vez (ou só CT-e, que aceita planilha e XML juntos)."; return; }
+        if (tipo === "previstos") { aviso.textContent = "Identifiquei: recebimentos previstos do Mercado Pago (dinheiro a receber). Abrindo..."; irPara("receber", [planilhas[0]]); return; }
         if (tipo === "contas") { aviso.textContent = "Identifiquei: contas a pagar ou a receber. Abrindo..."; irPara(ctx.tela === "receber" ? "receber" : "pagar", [planilhas[0]]); return; }
         if (tipo) { aviso.textContent = "Identifiquei: " + DESTINOS[tipo].nome + ". Abrindo a " + DESTINOS[tipo].onde + "..."; irPara(tipo, [planilhas[0]]); return; }
         opcoes([planilhas[0]], ["ml", "amazon", "extrato", "loja", "cte", "canal", "pagar", "receber"]);
