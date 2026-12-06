@@ -55,6 +55,47 @@
         : [h("tr", null, h("td", { colspan: String(cab.length), class: "fraco", text: vazio || "Nada por enquanto." }))]))));
   }
 
+  /* ---------- respostas da pesquisa (cactougc.com.br/pesquisa.html) ---------- */
+  let respostasPesquisa = null;
+  const NICHOS_PESQ = ["Beleza e skincare", "Maquiagem", "Cabelo", "Moda e acessórios", "Casa e decoração", "Limpeza", "Comida e bebida", "Fitness e saúde", "Bem-estar e autocuidado", "Lifestyle", "Pet", "Maternidade e infantil", "Serviços e tecnologia", "Papelaria", "Viagem", "Outro"];
+  const PESQ = [
+    { k: "tempo", t: "Há quanto tempo cria UGC", o: ["Ainda não comecei", "Menos de 6 meses", "6 meses a 1 ano", "1 a 2 anos", "Mais de 2 anos"] },
+    { k: "trabalhos", t: "Que trabalho faz hoje", o: ["UGC pra marcas", "Publi no meu perfil", "Afiliada (TikTok Shop, Shopee…)", "Influencer / creator", "Ainda nenhum"] },
+    { k: "nichos", t: "Nichos", o: null },
+    { k: "dificuldades", t: "O que mais trava", o: ["Achar marcas pra abordar", "Saber quanto cobrar", "Ter ideias de conteúdo", "Escrever roteiro e gancho", "Constância pra postar", "Montar o portfólio", "Editar os vídeos", "Organizar a rotina", "Fechar o primeiro trabalho", "Confiança na câmera"] },
+    { k: "desejos", t: "O que mais ajudaria num app", o: ["Tarefas diárias com lembrete", "Banco de ganchos e roteiros", "Calendário de conteúdo pronto", "Calculadora de quanto cobrar", "Lista de marcas que contratam UGC", "Modelos de portfólio", "Controle de marcas e pagamentos", "Comunidade com outras criadoras", "Aulas curtinhas", "Desafios com prêmios"] },
+    { k: "organiza", t: "Como organiza os conteúdos", o: ["Não organizo", "Notion", "Planilha", "Caderno ou agenda", "Outro app", "Na cabeça mesmo"] },
+    { k: "frequencia", t: "Com que frequência abriria o app", o: ["Todo dia", "Algumas vezes por semana", "1 vez por semana", "Raramente"] },
+    { k: "preco", t: "Quanto pagaria por mês", o: ["Só usaria grátis", "Até R$ 10", "R$ 10 a R$ 20", "R$ 20 a R$ 40", "Mais de R$ 40"] }
+  ];
+  const comoLista = (v) => (Array.isArray(v) ? v : v == null || v === "" ? [] : [v]);
+  function pesquisaHTML() {
+    const lista = respostasPesquisa;
+    if (lista === null) return cartao("Respostas da pesquisa", h("div", { class: "vazio", text: "Não consegui buscar as respostas agora. Toque em Atualizar." }));
+    const total = lista.length;
+    /* uma tabela por pergunta, com todas as opções (mesmo as que ninguém marcou) */
+    const resumos = PESQ.map((q) => {
+      const cont = {};
+      lista.forEach((r) => comoLista((r.respostas || {})[q.k]).forEach((v) => { cont[v] = (cont[v] || 0) + 1; }));
+      const opcoes = (q.o || NICHOS_PESQ).slice();
+      Object.keys(cont).forEach((v) => { if (!opcoes.includes(v)) opcoes.push(v); });
+      const linhas = opcoes.map((o) => [o, cont[o] || 0]).sort((a, b) => b[1] - a[1]);
+      return cartao(q.t, tabela(["Resposta", "Pessoas", "%"], linhas.map((l) => [l[0], P.numero(l[1]), pct(l[1], total)]), [1, 2]));
+    });
+    /* cada resposta inteira, da mais nova pra mais antiga */
+    const individuais = tabela(["Data", "Origem", "Tempo", "Nichos", "O que trava", "O que ajudaria", "Pagaria", "O sonho dela", "Instagram"],
+      lista.map((r) => { const a = r.respostas || {}; return [dataHora(r.criado_em), r.origem || "direto", a.tempo || "", comoLista(a.nichos).join(", "),
+        comoLista(a.dificuldades).join(", "), comoLista(a.desejos).join(", "), a.preco || "", a.sonho || "", a.instagram || ""]; }), [], "Ninguém respondeu ainda.");
+    const baixar = h("button", { type: "button", class: "btn", onclick: () => P.baixarCSV("respostas-pesquisa-cacto.csv",
+      ["Data", "Origem"].concat(PESQ.map((q) => q.t), ["O sonho dela", "Instagram"]),
+      lista.map((r) => { const a = r.respostas || {}; return [dataHora(r.criado_em), r.origem || "direto"].concat(PESQ.map((q) => comoLista(a[q.k]).join(", ")), [a.sonho || "", a.instagram || ""]); })) }, P.ic("baixar"), "Planilha");
+    return h("div", { class: "secao" },
+      cartao("Respostas da pesquisa (" + P.numero(total) + ")", h("div", null,
+        h("p", { class: "fraco", text: "O formulário fica em cactougc.com.br/pesquisa.html e também aparece no app. Abaixo, cada resposta inteira e o resumo de cada pergunta." }),
+        individuais), baixar),
+      h("div", { class: "secao", estilo: { display: "grid", "grid-template-columns": "repeat(auto-fit,minmax(300px,1fr))", gap: "14px", "align-items": "start" } }, resumos));
+  }
+
   /* ---------- entrar com a conta do app ---------- */
   function telaLogin(raiz, erro) {
     const email = h("input", { type: "email", autocomplete: "email", required: true });
@@ -211,6 +252,7 @@
             ["Iniciante", n(nv.ini)], ["Em crescimento", n(nv.cres)], ["Avançada", n(nv.avan)], ["Ainda no questionário", n(nv.sem)]], [1]))),
         cartao("Contas novas por dia (14 dias)", tabela(["Dia", "Contas"],
           dias.map((x) => [P.fmtData(x.dia), n(x.n)]), [1]))),
+      pesquisaHTML(),
       h("p", { class: "fraco secao", text: "\"Usaram\" conta quem abriu o app e mexeu em alguma coisa (vale o último uso de cada conta). \"Instalaram no celular\" conta quem abriu o Cacto pelo ícone da tela inicial; essa contagem começou em 01/12/2026. A sua própria conta não entra nos números." }));
   }
 
@@ -223,7 +265,8 @@
       const sb = cliente();
       const { data } = await sb.auth.getSession();
       if (!data.session) { telaLogin(raiz); return; }
-      const [stats, lista] = await Promise.all([sb.rpc("cacto_admin_stats"), sb.rpc("cacto_admin_clientes")]);
+      const [stats, lista, pesq] = await Promise.all([sb.rpc("cacto_admin_stats"), sb.rpc("cacto_admin_clientes"), sb.rpc("cacto_admin_pesquisa")]);
+      respostasPesquisa = pesq.error ? null : (pesq.data || []);
       const erro = stats.error || lista.error;
       if (erro) {
         if (/permiss/i.test(erro.message || "")) {
