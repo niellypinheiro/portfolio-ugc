@@ -162,24 +162,30 @@
         const antigo = dias.find((d) => new Date(d.dia) <= inicio) || dias[dias.length - 1];
         const crescimento = diaAtual && antigo && antigo.dia !== diaAtual.dia && antigo.seguidores != null && diaAtual.seguidores != null ? diaAtual.seguidores - antigo.seguidores : null;
         const dentro = (c) => c.publicado_em && new Date(c.publicado_em) >= inicio && (!meuUsuario || String(c.usuario || "").toLowerCase() !== meuUsuario);
+        /* REGRA DO RANKING: cada pessoa vale UM comentário por post (o primeiro que ela fez).
+           Os comentários repetidos no mesmo post não somam, para ninguém subir no ranking só por disparar comentários.
+           Quem está na frente é quem comentou em mais posts diferentes. Empate: mais curtidas nos comentários válidos. */
         const porPessoa = {};
         let semNome = 0;
-        comentarios.filter(dentro).forEach((c) => {
+        comentarios.filter(dentro).slice().sort((a, b) => new Date(a.publicado_em) - new Date(b.publicado_em)).forEach((c) => {
           /* o Instagram nem sempre informa o nome de quem comentou: esses não entram no ranking de pessoas */
           if (!c.usuario) { semNome++; return; }
-          const u = c.usuario;
-          const x = porPessoa[u] || (porPessoa[u] = { n: 0, curtidas: 0, posts: new Set() });
-          x.n++; x.curtidas += c.curtidas || 0; x.posts.add(c.post_id);
+          const u = String(c.usuario).toLowerCase();
+          const x = porPessoa[u] || (porPessoa[u] = { nome: c.usuario, n: 0, repetidos: 0, curtidas: 0, posts: new Set() });
+          if (x.posts.has(c.post_id)) { x.repetidos++; return; }
+          x.posts.add(c.post_id); x.n++; x.curtidas += c.curtidas || 0;
         });
-        const ranking = Object.entries(porPessoa).sort((a, b) => b[1].n - a[1].n || b[1].posts.size - a[1].posts.size);
+        const ranking = Object.values(porPessoa).map((x) => [x.nome, x]).sort((a, b) => b[1].n - a[1].n || b[1].curtidas - a[1].curtidas || a[1].repetidos - b[1].repetidos);
         const campea = ranking[0];
+        const postsComentados = (n) => n + (n === 1 ? " post comentado" : " posts comentados");
+        const repetidosTxt = (r) => (r ? ", " + r + (r === 1 ? " comentário repetido não conta" : " comentários repetidos não contam") : "");
 
         tela.append(h("div", { class: "ig-kpis" },
           metrica("Seguidores", diaAtual && diaAtual.seguidores != null ? P.numero(diaAtual.seguidores) : "-", crescimento == null ? "" : (crescimento >= 0 ? "+" : "") + P.numero(crescimento) + " no período"),
           metrica("Posts no período", P.numero(doPeriodo.length)),
           metrica("Engajamento médio por post", doPeriodo.length ? P.numero(arredonda(media(doPeriodo, interacoesDe))) : "-", "curtidas, comentários, salvos e envios"),
           metrica("Taxa de engajamento", taxa == null ? "-" : arredonda(taxa) + "%", taxa == null ? "precisa do alcance dos posts" : "engajamento sobre o alcance"),
-          metrica("Quem mais engaja", campea ? "@" + campea[0] : "-", campea ? campea[1].n + (campea[1].n === 1 ? " comentário" : " comentários") : (semNome ? "o Instagram não informou o nome de quem comentou" : "ninguém comentou no período"))));
+          metrica("Quem mais engaja", campea ? "@" + campea[0] : "-", campea ? postsComentados(campea[1].n) + repetidosTxt(campea[1].repetidos) : (semNome ? "o Instagram não informou o nome de quem comentou" : "ninguém comentou no período"))));
 
         if (!doPeriodo.length) {
           tela.append(h("div", { class: "vazio", text: "Você não publicou nada nesse período. Escolha um período maior para ver os posts e os números." }));
@@ -253,11 +259,11 @@
         }
 
         /* --- pessoas e público --- */
-        const rankingTela = ranking.slice(0, 10).map(([u, x]) => ["@" + u, x.n, x.posts.size]);
+        const rankingTela = ranking.slice(0, 10).map(([u, x]) => ["@" + x.nome, x.n, x.repetidos]);
         const notaSemNome = semNome ? " " + P.numero(semNome) + (semNome === 1 ? " comentário veio" : " comentários vieram") + " sem o nome de quem comentou (o Instagram não informa para todas as contas) e " + (semNome === 1 ? "não entra" : "não entram") + " no ranking." : "";
         const quemComenta = rankingTela.length
-          ? h("div", null, linhasComBarra(rankingTela, (n, q) => n + (n === 1 ? " comentário" : " comentários") + " em " + q + (q === 1 ? " post" : " posts")),
-              h("p", { class: "dica", text: "Só aparecem comentários dos posts mais recentes buscados. Respostas suas não entram na conta." + notaSemNome }))
+          ? h("div", null, linhasComBarra(rankingTela, (n, q) => postsComentados(n) + (q ? " (+" + q + " repetido" + (q === 1 ? "" : "s") + " ignorado" + (q === 1 ? "" : "s") + ")" : "")),
+              h("p", { class: "dica", text: "Cada pessoa vale 1 comentário por post: vários comentários no mesmo post contam só uma vez. Só aparecem comentários dos posts mais recentes buscados. Respostas suas não entram na conta." + notaSemNome }))
           : semNome ? vazio("Os comentários chegaram, mas sem o nome de quem comentou (o Instagram não informa para todas as contas).")
           : vazio(comentarios.length ? "Ninguém comentou nos posts desse período." : "Ainda não há comentários guardados. Se já tem comentários no Instagram, clique em Atualizar agora e confira se o aviso fala de permissão de comentários.");
 
@@ -289,9 +295,9 @@
             return h("div", { class: "ig-lugar l" + (i + 1) },
               h("span", { class: "ig-medalha", text: (i + 1) + "º" }),
               h("a", { class: "ig-nome", href: "https://www.instagram.com/" + encodeURIComponent(nome) + "/", target: "_blank", rel: "noopener noreferrer", text: "@" + nome }),
-              h("div", { class: "ig-det", text: x.n + (x.n === 1 ? " comentário" : " comentários") + " em " + x.posts.size + (x.posts.size === 1 ? " post" : " posts") }));
+              h("div", { class: "ig-det", text: postsComentados(x.n) + (x.repetidos ? " (+" + x.repetidos + " repetido" + (x.repetidos === 1 ? "" : "s") + " ignorado" + (x.repetidos === 1 ? "" : "s") + ")" : "") }));
           };
-          tela.append(h("div", { class: "secao" }, cartao("Pódio: quem mais comenta no período", h("div", { class: "ig-podio" }, ranking.slice(0, 3).map(lugar)))));
+          tela.append(h("div", { class: "secao" }, cartao("Pódio: quem comentou em mais posts no período", h("div", { class: "ig-podio" }, ranking.slice(0, 3).map(lugar)))));
         }
 
         tela.append(h("div", { class: "secao tres-colunas" },
