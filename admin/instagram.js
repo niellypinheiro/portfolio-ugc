@@ -164,21 +164,33 @@
         const dentro = (c) => c.publicado_em && new Date(c.publicado_em) >= inicio && (!meuUsuario || String(c.usuario || "").toLowerCase() !== meuUsuario);
         /* REGRA DO RANKING: cada pessoa vale UM comentário por post (o primeiro que ela fez).
            Os comentários repetidos no mesmo post não somam, para ninguém subir no ranking só por disparar comentários.
+           O comentário também precisa ter palavras (só emoji não vale).
            Quem está na frente é quem comentou em mais posts diferentes. Empate: mais curtidas nos comentários válidos. */
+        /* Só vale comentário com PALAVRAS. Comentário só com emoji (carinha, coração, fogo...) não conta.
+           Se tiver palavra e emoji juntos, vale. Para exigir mais palavras, aumente este número: */
+        const MIN_PALAVRAS = 1;
+        const temPalavras = (texto) => {
+          if (!texto) return false;
+          const limpo = String(texto).replace(/https?:\/\/\S+/gi, " ").replace(/@[\w.]+/g, " ");
+          /* palavra = 2 letras ou mais; "kkkk" e "aaaa" (a mesma letra repetida) não contam como palavra */
+          const palavras = (limpo.match(/\p{L}{2,}/gu) || []).filter((p) => !/^(\p{L})\1*$/u.test(p));
+          return palavras.length >= MIN_PALAVRAS;
+        };
         const porPessoa = {};
-        let semNome = 0;
+        let semNome = 0, soEmoji = 0;
         comentarios.filter(dentro).slice().sort((a, b) => new Date(a.publicado_em) - new Date(b.publicado_em)).forEach((c) => {
           /* o Instagram nem sempre informa o nome de quem comentou: esses não entram no ranking de pessoas */
           if (!c.usuario) { semNome++; return; }
           const u = String(c.usuario).toLowerCase();
           const x = porPessoa[u] || (porPessoa[u] = { nome: c.usuario, n: 0, repetidos: 0, curtidas: 0, posts: new Set() });
+          if (!temPalavras(c.texto)) { soEmoji++; x.repetidos++; return; }
           if (x.posts.has(c.post_id)) { x.repetidos++; return; }
           x.posts.add(c.post_id); x.n++; x.curtidas += c.curtidas || 0;
         });
-        const ranking = Object.values(porPessoa).map((x) => [x.nome, x]).sort((a, b) => b[1].n - a[1].n || b[1].curtidas - a[1].curtidas || a[1].repetidos - b[1].repetidos);
+        const ranking = Object.values(porPessoa).filter((x) => x.n > 0).map((x) => [x.nome, x]).sort((a, b) => b[1].n - a[1].n || b[1].curtidas - a[1].curtidas || a[1].repetidos - b[1].repetidos);
         const campea = ranking[0];
         const postsComentados = (n) => n + (n === 1 ? " post comentado" : " posts comentados");
-        const repetidosTxt = (r) => (r ? ", " + r + (r === 1 ? " comentário repetido não conta" : " comentários repetidos não contam") : "");
+        const repetidosTxt = (r) => (r ? ", " + r + (r === 1 ? " comentário ignorado (repetido ou sem palavras)" : " comentários ignorados (repetidos ou sem palavras)") : "");
 
         tela.append(h("div", { class: "ig-kpis" },
           metrica("Seguidores", diaAtual && diaAtual.seguidores != null ? P.numero(diaAtual.seguidores) : "-", crescimento == null ? "" : (crescimento >= 0 ? "+" : "") + P.numero(crescimento) + " no período"),
@@ -262,9 +274,10 @@
         const rankingTela = ranking.slice(0, 10).map(([u, x]) => ["@" + x.nome, x.n, x.repetidos]);
         const notaSemNome = semNome ? " " + P.numero(semNome) + (semNome === 1 ? " comentário veio" : " comentários vieram") + " sem o nome de quem comentou (o Instagram não informa para todas as contas) e " + (semNome === 1 ? "não entra" : "não entram") + " no ranking." : "";
         const quemComenta = rankingTela.length
-          ? h("div", null, linhasComBarra(rankingTela, (n, q) => postsComentados(n) + (q ? " (+" + q + " repetido" + (q === 1 ? "" : "s") + " ignorado" + (q === 1 ? "" : "s") + ")" : "")),
-              h("p", { class: "dica", text: "Cada pessoa vale 1 comentário por post: vários comentários no mesmo post contam só uma vez. Só aparecem comentários dos posts mais recentes buscados. Respostas suas não entram na conta." + notaSemNome }))
+          ? h("div", null, linhasComBarra(rankingTela, (n, q) => postsComentados(n) + (q ? " (+" + q + " ignorado" + (q === 1 ? "" : "s") + ")" : "")),
+              h("p", { class: "dica", text: "Cada pessoa vale 1 comentário por post, e o comentário precisa ter palavras (só emoji não conta; palavra com emoji conta). Os \"ignorados\" são comentários repetidos no mesmo post ou só com emoji. Só aparecem comentários dos posts mais recentes buscados. Respostas suas não entram na conta." + (soEmoji ? " " + P.numero(soEmoji) + (soEmoji === 1 ? " comentário sem palavras foi ignorado." : " comentários sem palavras foram ignorados.") : "") + notaSemNome }))
           : semNome ? vazio("Os comentários chegaram, mas sem o nome de quem comentou (o Instagram não informa para todas as contas).")
+          : soEmoji ? vazio("Houve comentários no período, mas todos sem palavras (só emoji), então nenhum entra no ranking.")
           : vazio(comentarios.length ? "Ninguém comentou nos posts desse período." : "Ainda não há comentários guardados. Se já tem comentários no Instagram, clique em Atualizar agora e confira se o aviso fala de permissão de comentários.");
 
         const demo = diaAtual && diaAtual.demografia ? diaAtual.demografia : null;
@@ -295,7 +308,7 @@
             return h("div", { class: "ig-lugar l" + (i + 1) },
               h("span", { class: "ig-medalha", text: (i + 1) + "º" }),
               h("a", { class: "ig-nome", href: "https://www.instagram.com/" + encodeURIComponent(nome) + "/", target: "_blank", rel: "noopener noreferrer", text: "@" + nome }),
-              h("div", { class: "ig-det", text: postsComentados(x.n) + (x.repetidos ? " (+" + x.repetidos + " repetido" + (x.repetidos === 1 ? "" : "s") + " ignorado" + (x.repetidos === 1 ? "" : "s") + ")" : "") }));
+              h("div", { class: "ig-det", text: postsComentados(x.n) + (x.repetidos ? " (+" + x.repetidos + " ignorado" + (x.repetidos === 1 ? "" : "s") + ")" : "") }));
           };
           tela.append(h("div", { class: "secao" }, cartao("Pódio: quem comentou em mais posts no período", h("div", { class: "ig-podio" }, ranking.slice(0, 3).map(lugar)))));
         }
