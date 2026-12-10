@@ -130,7 +130,8 @@
             marca: marca.value.trim() || null, destaque: destaque.value.trim() || null, visivel: visivel.checked };
           if (novo || nicho.value !== v.nicho) {
             const mesmos = videos.filter((x) => x.nicho === nicho.value && (!video || x.id !== video.id));
-            dados.ordem = mesmos.reduce((m, x) => Math.max(m, x.ordem || 0), 0) + 10;
+            /* REGRA: vídeo novo (ou que mudou de nicho) entra na frente, como o primeiro do nicho */
+            dados.ordem = mesmos.length ? Math.min(...mesmos.map((x) => x.ordem || 0)) - 10 : 10;
           }
           const r = await P.gravar(() => novo ? window.sb.from("videos").insert(dados) : window.sb.from("videos").update(dados).eq("id", video.id));
           if (!r.ok) return false;
@@ -208,9 +209,14 @@
         { texto: "Adicionar vídeos", classe: "p", aoClicar: async () => {
           const { itens } = lerListaDeVideos(area.value, videos);
           if (!itens.length) { P.toast("Não encontrei nenhum vídeo novo na lista.", true); return false; }
+          /* REGRA: os vídeos novos entram na frente do nicho, na mesma ordem em que estão na lista colada */
           const proxima = {};
           const linhas = itens.map((i) => {
-            if (proxima[i.nicho] == null) proxima[i.nicho] = videos.filter((x) => x.nicho === i.nicho).reduce((m, x) => Math.max(m, x.ordem || 0), 0);
+            if (proxima[i.nicho] == null) {
+              const jaNoNicho = videos.filter((x) => x.nicho === i.nicho).map((x) => x.ordem || 0);
+              const novosNoNicho = itens.filter((x) => x.nicho === i.nicho).length;
+              proxima[i.nicho] = (jaNoNicho.length ? Math.min(...jaNoNicho) : 10 * (novosNoNicho + 1)) - 10 * (novosNoNicho + 1);
+            }
             proxima[i.nicho] += 10;
             return Object.assign({}, i, { ordem: proxima[i.nicho] });
           });
