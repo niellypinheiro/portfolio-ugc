@@ -55,6 +55,40 @@
         : [h("tr", null, h("td", { colspan: String(cab.length), class: "fraco", text: vazio || "Nada por enquanto." }))]))));
   }
 
+  /* ---------- Missão do dia: prints pra aprovar (as gotas só caem no app depois de aprovado) ---------- */
+  let missoes = null;
+  const TIPO_MISSAO = { stories: "Stories", reels: "Reels ou TikTok" };
+  async function decidirMissao(id, aprovar, botoes) {
+    botoes.forEach((b) => { b.disabled = true; });
+    const r = await cliente().rpc("cacto_admin_missao_decidir", { p_id: id, p_aprovar: aprovar });
+    if (r.error) { botoes.forEach((b) => { b.disabled = false; }); P.toast("Não consegui salvar. Tente de novo.", true); return; }
+    P.toast(aprovar ? "Aprovado! As gotas caem quando ela abrir o app." : "Recusado. Ela pode mandar outro print.");
+    P.ir("cacto");
+  }
+  function missoesHTML() {
+    if (missoes === null) return cartao("Missões para validar", h("div", { class: "vazio", text: "Não consegui buscar os prints agora. Toque em Atualizar." }));
+    const pend = missoes.filter((m) => m.status === "pendente");
+    const feitos = missoes.filter((m) => m.status !== "pendente");
+    const cartaoPrint = (m) => {
+      const bOk = h("button", { type: "button", class: "btn p" }, "✓ Aprovar +" + m.gotas);
+      const bNao = h("button", { type: "button", class: "btn" }, "Recusar");
+      bOk.addEventListener("click", () => decidirMissao(m.id, true, [bOk, bNao]));
+      bNao.addEventListener("click", () => decidirMissao(m.id, false, [bOk, bNao]));
+      return h("div", { estilo: { border: "1px solid var(--linha)", "border-radius": "14px", padding: "10px", display: "flex", "flex-direction": "column", gap: "8px", background: "#fff" } },
+        h("a", { href: m.url, target: "_blank", rel: "noopener", title: "Abrir o print inteiro" },
+          h("img", { src: m.url, alt: "Print enviado", loading: "lazy", estilo: { width: "100%", height: "260px", "object-fit": "contain", background: "#f6f6f6", "border-radius": "10px" } })),
+        h("strong", { text: TIPO_MISSAO[m.tipo] || m.tipo }),
+        h("span", { class: "fraco", text: m.email + " · " + dataHora(m.dia) }),
+        h("div", { estilo: { display: "flex", gap: "8px", "flex-wrap": "wrap" } }, bOk, bNao));
+    };
+    return h("div", { class: "secao" },
+      cartao("Missões para validar (" + pend.length + ")", pend.length
+        ? h("div", { estilo: { display: "grid", "grid-template-columns": "repeat(auto-fill,minmax(200px,1fr))", gap: "12px" } }, pend.map(cartaoPrint))
+        : h("div", { class: "vazio", text: "Nenhum print esperando. Quando uma criadora enviar o print do Stories ou do Reels, ele aparece aqui." })),
+      cartao("Missões já validadas", tabela(["Dia", "Criadora", "Missão", "Gotas", "Situação"],
+        feitos.slice(0, 50).map((m) => [dataHora(m.dia), m.email, TIPO_MISSAO[m.tipo] || m.tipo, String(m.gotas), m.status === "aprovado" ? "Aprovado" : "Recusado"]), [3], "Nada validado ainda.")));
+  }
+
   /* ---------- respostas da pesquisa (cactougc.com.br/pesquisa.html) ---------- */
   let respostasPesquisa = null;
   const NICHOS_PESQ = ["Beleza e skincare", "Maquiagem", "Cabelo", "Moda e acessórios", "Casa e decoração", "Limpeza", "Comida e bebida", "Fitness e saúde", "Bem-estar e autocuidado", "Lifestyle", "Pet", "Maternidade e infantil", "Serviços e tecnologia", "Papelaria", "Viagem", "Outro"];
@@ -166,6 +200,7 @@
       h("a", { class: "btn", href: "https://cactougc.com.br", target: "_blank", rel: "noopener" }, "Abrir o app"),
       h("button", { type: "button", class: "btn", onclick: sair }, "Sair do Cacto"));
 
+    raiz.append(missoesHTML());
     raiz.append(
       h("div", { class: "faixa-metricas" },
         metrica("Contas criadas", P.numero(d.contas), "+" + P.numero(d.contas_hoje) + " hoje · +" + P.numero(d.contas_7d) + " em 7 dias"),
@@ -265,8 +300,9 @@
       const sb = cliente();
       const { data } = await sb.auth.getSession();
       if (!data.session) { telaLogin(raiz); return; }
-      const [stats, lista, pesq] = await Promise.all([sb.rpc("cacto_admin_stats"), sb.rpc("cacto_admin_clientes"), sb.rpc("cacto_admin_pesquisa")]);
+      const [stats, lista, pesq, miss] = await Promise.all([sb.rpc("cacto_admin_stats"), sb.rpc("cacto_admin_clientes"), sb.rpc("cacto_admin_pesquisa"), sb.rpc("cacto_admin_missoes")]);
       respostasPesquisa = pesq.error ? null : (pesq.data || []);
+      missoes = miss.error ? null : (miss.data || []);
       const erro = stats.error || lista.error;
       if (erro) {
         if (/permiss/i.test(erro.message || "")) {
