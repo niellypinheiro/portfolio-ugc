@@ -62,31 +62,31 @@
     botoes.forEach((b) => { b.disabled = true; });
     const r = await cliente().rpc("cacto_admin_missao_decidir", { p_id: id, p_aprovar: aprovar });
     if (r.error) { botoes.forEach((b) => { b.disabled = false; }); P.toast("Não consegui salvar. Tente de novo.", true); return; }
-    P.toast(aprovar ? "Aprovado! As gotas caem quando ela abrir o app." : "Recusado. Ela pode mandar outro print.");
+    P.toast(aprovar ? "Liberado de novo! As gotas voltam quando ela abrir o app." : "Recusado. As gotas saem quando ela abrir o app, e ela pode mandar outro print.");
     P.ir("cacto");
   }
   function missoesHTML() {
     if (missoes === null) return cartao("Missões para validar", h("div", { class: "vazio", text: "Não consegui buscar os prints agora. Toque em Atualizar." }));
-    const pend = missoes.filter((m) => m.status === "pendente");
-    const feitos = missoes.filter((m) => m.status !== "pendente");
+    // os prints são aprovados na hora; aqui ela confere e recusa os que não valem
+    const recentes = missoes.slice(0, 40);
     const cartaoPrint = (m) => {
-      const bOk = h("button", { type: "button", class: "btn p" }, "✓ Aprovar +" + m.gotas);
-      const bNao = h("button", { type: "button", class: "btn" }, "Recusar");
-      bOk.addEventListener("click", () => decidirMissao(m.id, true, [bOk, bNao]));
-      bNao.addEventListener("click", () => decidirMissao(m.id, false, [bOk, bNao]));
+      const recusado = m.status === "recusado";
+      const b = h("button", { type: "button", class: recusado ? "btn p" : "btn" }, recusado ? "Liberar de novo +" + m.gotas : "Recusar (tira " + m.gotas + " gotas)");
+      b.addEventListener("click", () => decidirMissao(m.id, recusado, [b]));
       return h("div", { estilo: { border: "1px solid var(--linha)", "border-radius": "14px", padding: "10px", display: "flex", "flex-direction": "column", gap: "8px", background: "#fff" } },
         h("a", { href: m.url, target: "_blank", rel: "noopener", title: "Abrir o print inteiro" },
           h("img", { src: m.url, alt: "Print enviado", loading: "lazy", estilo: { width: "100%", height: "260px", "object-fit": "contain", background: "#f6f6f6", "border-radius": "10px" } })),
-        h("strong", { text: TIPO_MISSAO[m.tipo] || m.tipo }),
+        h("strong", { text: (TIPO_MISSAO[m.tipo] || m.tipo) + (recusado ? " · recusado" : " · +" + m.gotas + " gotas") }),
         h("span", { class: "fraco", text: m.email + " · " + dataHora(m.dia) }),
-        h("div", { estilo: { display: "flex", gap: "8px", "flex-wrap": "wrap" } }, bOk, bNao));
+        b);
     };
+    const nRec = missoes.filter((m) => m.status === "recusado").length;
     return h("div", { class: "secao" },
-      cartao("Missões para validar (" + pend.length + ")", pend.length
-        ? h("div", { estilo: { display: "grid", "grid-template-columns": "repeat(auto-fill,minmax(200px,1fr))", gap: "12px" } }, pend.map(cartaoPrint))
-        : h("div", { class: "vazio", text: "Nenhum print esperando. Quando uma criadora enviar o print do Stories ou do Reels, ele aparece aqui." })),
-      cartao("Missões já validadas", tabela(["Dia", "Criadora", "Missão", "Gotas", "Situação"],
-        feitos.slice(0, 50).map((m) => [dataHora(m.dia), m.email, TIPO_MISSAO[m.tipo] || m.tipo, String(m.gotas), m.status === "aprovado" ? "Aprovado" : "Recusado"]), [3], "Nada validado ainda.")));
+      cartao("Prints da Missão do dia (" + missoes.length + (nRec ? ", " + nRec + " recusados" : "") + ")", recentes.length
+        ? h("div", {},
+            h("p", { class: "fraco", text: "As gotas caem na hora que a criadora envia o print. Se algum não valer, toque em Recusar." }),
+            h("div", { estilo: { display: "grid", "grid-template-columns": "repeat(auto-fill,minmax(200px,1fr))", gap: "12px" } }, recentes.map(cartaoPrint)))
+        : h("div", { class: "vazio", text: "Nenhum print ainda. Quando uma criadora enviar o print do Stories ou do Reels, ele aparece aqui." })));
   }
 
   /* ---------- respostas da pesquisa (cactougc.com.br/pesquisa.html) ---------- */
