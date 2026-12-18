@@ -41,6 +41,7 @@
     extrato: { nome: "Extrato bancário", onde: "tela Extrato do banco", abrir: (ctx, a) => { ctx.ir("extrato"); F.abrirImportacaoExtrato(ctx, a); } },
     amazon: { nome: "Transações da Amazon", onde: "tela Amazon", abrir: (ctx, a) => { ctx.ir("amazon"); F.abrirImportacaoAmazon(ctx, a[0]); } },
     ml: { nome: "Vendas do Mercado Livre", onde: "tela Mercado Livre", abrir: (ctx, a) => { ctx.ir("ml"); F.abrirImportacaoML(ctx, a[0]); } },
+    lojaPedidos: { nome: "Relatório de vendas da loja (por pedido, com data)", onde: "tela Vendas da loja (pedidos)", abrir: (ctx, a) => { ctx.ir("lojaPedidos"); F.abrirImportacaoLojaPedidos(ctx, a[0]); } },
     loja: { nome: "Relatório de vendas da loja (por produto)", onde: "tela Vendas da loja", abrir: (ctx, a) => { ctx.ir("loja"); F.abrirImportacaoLoja(ctx, a[0]); } },
     cte: { nome: "Fretes (CT-e)", onde: "tela Fretes (CT-e)", abrir: (ctx, a) => { ctx.ir("cte"); F.abrirImportacaoCte(ctx, a); } },
     canal: { nome: "Relatório de notas de um canal (Shopee, Amazon, Mercado Livre...)", onde: "tela Canais de venda", abrir: (ctx, a) => { ctx.ir("canais"); F.abrirImportacaoCanal(ctx, a[0]); } },
@@ -54,6 +55,7 @@
     if (todas.some((l) => F.pareceCte && F.pareceCte(l))) return "cte";
     if (todas.some((l) => F.pareceAmazon && F.pareceAmazon(l))) return "amazon";
     if (todas.some((l) => F.pareceMercadoLivre && F.pareceMercadoLivre(l))) return "ml";
+    if (todas.some((l) => F.pareceVendasLojaPedidos && F.pareceVendasLojaPedidos(l))) return "lojaPedidos";
     if (todas.some((l) => F.pareceVendasLoja && F.pareceVendasLoja(l))) return "loja";
     /* antes do extrato: "Recebimentos previstos" do Mercado Pago também tem Data/Valor/Descrição, mas é dinheiro a receber */
     if (todas.some((l) => F.pareceRecebimentosPrevistos && F.pareceRecebimentosPrevistos(l))) return "previstos";
@@ -71,7 +73,7 @@
       h("span", { class: "fraco", text: "Planilha (Excel ou CSV), XML, pasta .zip, boleto em PDF ou extrato do banco (OFX, Excel, CSV, PDF). Eu descubro sozinha de que tipo é." }));
     const aviso = h("p", { class: "fraco", role: "status" }), escolhas = h("div", { class: "fin-chips-cnpj" });
     const corpo = h("div", null,
-      h("p", { class: "dica", text: "Serve para: vendas do Mercado Livre, transações da Amazon, relatório de vendas da loja, fretes (CT-e), notas fiscais em XML, boletos em PDF, extratos do banco e contas a pagar ou a receber. Cada uma vai para a tela certa do Financeiro." }),
+      h("p", { class: "dica", text: "Serve para: vendas do Mercado Livre, transações da Amazon, relatório de vendas da loja (por pedido ou por produto), fretes (CT-e), notas fiscais em XML, boletos em PDF, extratos do banco e contas a pagar ou a receber. Cada uma vai para a tela certa do Financeiro." }),
       input, zona, aviso, escolhas);
     let janela = null;
 
@@ -132,7 +134,7 @@
         if (tipo === "previstos") { aviso.textContent = "Identifiquei: recebimentos previstos do Mercado Pago (dinheiro a receber). Abrindo..."; irPara("receber", [planilhas[0]]); return; }
         if (tipo === "contas") { aviso.textContent = "Identifiquei: contas a pagar ou a receber. Abrindo..."; irPara(ctx.tela === "receber" ? "receber" : "pagar", [planilhas[0]]); return; }
         if (tipo) { aviso.textContent = "Identifiquei: " + DESTINOS[tipo].nome + ". Abrindo a " + DESTINOS[tipo].onde + "..."; irPara(tipo, [planilhas[0]]); return; }
-        opcoes([planilhas[0]], ["ml", "amazon", "extrato", "loja", "cte", "canal", "pagar", "receber"]);
+        opcoes([planilhas[0]], ["ml", "amazon", "extrato", "lojaPedidos", "loja", "cte", "canal", "pagar", "receber"]);
       }
     }
     input.addEventListener("change", () => ler(input.files));
