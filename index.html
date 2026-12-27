@@ -26,10 +26,9 @@
   --fonte:"Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
   --gutter:clamp(18px,4vw,48px);
   --topo-h:62px;
-  --aviso-h:40px;
+  --aviso-h:0px;
 }
-@media (min-width:1000px){:root{--topo-h:68px;--aviso-h:42px}}
-html.sem-aviso{--aviso-h:0px}
+@media (min-width:1000px){:root{--topo-h:68px}}
 
 /* ---------- base ---------- */
 *,*::before,*::after{box-sizing:border-box}
@@ -53,21 +52,6 @@ h2 em,h1 em{font-style:normal;color:var(--rosa);background:var(--grad-texto);-we
 main,.rodape{position:relative;z-index:1}
 /* enfeites do tema antigo (diário de couro) */
 .fitas,.elastico,.selo,.cantos,.ornamento{display:none!important}
-
-/* neve caindo sobre a página inteira (não atrapalha os cliques) */
-.neve{position:fixed;inset:0;width:100%;height:100%;z-index:60;pointer-events:none}
-
-/* ---------- faixa de Natal ---------- */
-.aviso-topo{position:fixed;top:0;left:0;right:0;z-index:52;height:var(--aviso-h);background:linear-gradient(90deg,#b3122f,#8c0f28 50%,#0f5c3a);color:#fff}
-html.sem-aviso .aviso-topo{display:none}
-.aviso-in{height:100%;display:flex;align-items:center;justify-content:center;gap:clamp(8px,1.6vw,18px);padding:0 var(--gutter);font-size:.88rem;line-height:1;white-space:nowrap}
-.aviso-pilula{background:#fff;color:#a30f2b;font:800 .64rem/1 var(--fonte);letter-spacing:.14em;text-transform:uppercase;padding:7px 12px;border-radius:999px}
-.aviso-dias{font-weight:800;color:#fff}
-.aviso-ponto{opacity:.6}
-.aviso-texto{color:rgba(255,255,255,.92)}
-.aviso-link{color:#fff;font-weight:800;text-decoration:underline;text-underline-offset:3px}
-@media (max-width:760px){.aviso-texto,.aviso-ponto{display:none}.aviso-in{font-size:.8rem}}
-@media (max-width:480px){.aviso-link{display:none}.aviso-pilula{font-size:.6rem;padding:6px 9px}.aviso-in{font-size:.76rem}}
 
 /* ---------- menu fixo ---------- */
 .topo{position:fixed;top:var(--aviso-h);left:0;right:0;z-index:50;background:rgba(255,255,255,.94);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-bottom:1px solid var(--linha);transition:box-shadow .3s}
@@ -160,10 +144,6 @@ html.sem-aviso .aviso-topo{display:none}
 @keyframes correr{to{transform:translateX(-50%)}}
 .faixa-item{display:flex;align-items:center;gap:clamp(22px,3vw,38px);padding-right:clamp(22px,3vw,38px);white-space:nowrap}
 .faixa-logo{width:clamp(56px,8vw,72px);height:clamp(56px,8vw,72px);border-radius:50%;object-fit:cover;padding:3px;border:3px solid transparent;background:linear-gradient(#fff,#fff) padding-box,var(--gradiente) border-box}
-/* cada logo vira uma bolinha de árvore de Natal: o pino dourado (::before) e a argolinha (::after) */
-.bolinha{position:relative;display:block;flex:none;line-height:0;padding-top:17px}
-.bolinha::before{content:"";position:absolute;z-index:1;left:50%;top:10px;width:22px;height:10px;margin-left:-11px;border-radius:3px 3px 2px 2px;background:repeating-linear-gradient(90deg,rgba(120,84,10,0) 0 3px,rgba(120,84,10,.28) 3px 4px),linear-gradient(180deg,#fbe7a1,#d9ac3c 60%,#b4861f);box-shadow:0 1px 2px rgba(60,40,0,.3)}
-.bolinha::after{content:"";position:absolute;left:50%;top:1px;width:11px;height:11px;margin-left:-5.5px;border:2px solid #c79a2e;border-radius:50%}
 
 /* ---------- 2. sobre mim ---------- */
 .sobre-grade{display:grid;grid-template-columns:1fr;gap:clamp(26px,4vw,52px);padding:clamp(22px,4vw,46px);align-items:center}
@@ -358,25 +338,6 @@ a.trab:hover .trab-midia{transform:translateY(-3px);box-shadow:0 14px 28px -12px
 .sobre-foto .foto-moldura.papel{background:none;border:0;box-shadow:none;border-radius:0}
 </style>
 <noscript><style>.revela{opacity:1!important;transform:none!important}</style></noscript>
-<script>
-/* Faixa de Natal: conta sozinha os dias que faltam para o dia 25 de dezembro.
-   Aparece quando faltam 120 dias ou menos, e some depois do Natal até a próxima temporada. */
-(function () {
-  var hoje = new Date(), ano = hoje.getFullYear();
-  function dias(a) {
-    return Math.round((Date.UTC(a, 11, 25) - Date.UTC(hoje.getFullYear(), hoje.getMonth(), hoje.getDate())) / 86400000);
-  }
-  var d = dias(ano);
-  if (d < 0) d = dias(ano + 1);
-  var mostrar = d >= 0 && d <= 120;
-  if (!mostrar) document.documentElement.classList.add("sem-aviso");
-  document.addEventListener("DOMContentLoaded", function () {
-    var el = document.getElementById("avisoDias");
-    if (!el || !mostrar) return;
-    el.textContent = d === 0 ? "Hoje é Natal!" : d === 1 ? "Falta 1 dia pro Natal" : "Faltam " + d + " dias pro Natal";
-  });
-})();
-</script>
 </head>
 <body>
 <a class="pular" href="#conteudo">Pular para o conteúdo</a>
@@ -384,16 +345,6 @@ a.trab:hover .trab-midia{transform:translateY(-3px);box-shadow:0 14px 28px -12px
 <!-- Três fitas marcadoras de página e o elástico do diário (decorativos) -->
 <div class="fitas" aria-hidden="true"><i class="fita f1"></i><i class="fita f2"></i><i class="fita f3"></i></div>
 <div class="elastico" aria-hidden="true"></div>
-
-<div class="aviso-topo" id="avisoTopo" role="region" aria-label="Aviso">
-  <div class="aviso-in">
-    <span class="aviso-pilula">Natal</span>
-    <b class="aviso-dias" id="avisoDias"></b>
-    <span class="aviso-ponto" aria-hidden="true">·</span>
-    <span class="aviso-texto">conteúdo UGC que vende no fim de ano</span>
-    <a class="aviso-link" href="#contato">reservar agenda →</a>
-  </div>
-</div>
 
 <header class="topo" id="topo">
   <div class="topo-in">
@@ -986,7 +937,7 @@ const DEPOIMENTOS = [
     for (var rep = 0; rep < 6; rep++) {
       MARCAS.forEach(function (m) {
         trilho.append(h("span", { class: "faixa-item" + (rep ? " dup" : "") },
-          h("span", { class: "bolinha" }, h("img", { class: "faixa-logo", src: "marcas/" + m.logo, alt: "", "aria-hidden": "true", decoding: "async", width: 96, height: 96 }))));
+          h("img", { class: "faixa-logo", src: "marcas/" + m.logo, alt: "", "aria-hidden": "true", decoding: "async", width: 96, height: 96 })));
       });
     }
   }
@@ -1608,80 +1559,6 @@ const DEPOIMENTOS = [
     }
     montarAnimacoes();          /* anima só o que acabou de entrar */
   });
-})();
-</script>
-
-<!-- ============ NEVE DE NATAL ============ -->
-<script>
-/* Flocos de neve bem clarinhos caindo sobre a página. Para tirar a neve depois do Natal, apague este bloco.
-   Ela já para sozinha fora da época (aparece de novembro até 6 de janeiro) e não aparece
-   para quem desligou as animações no aparelho. */
-(function () {
-  "use strict";
-  var hoje = new Date(), mes = hoje.getMonth();
-  var epoca = mes === 10 || mes === 11 || (mes === 0 && hoje.getDate() <= 6);
-  if (!epoca || (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches)) return;
-
-  var tela = document.createElement("canvas");
-  tela.className = "neve";
-  tela.setAttribute("aria-hidden", "true");
-  var ctx = tela.getContext("2d");
-  if (!ctx) return;
-  document.body.appendChild(tela);
-
-  var L = 0, A = 0, flocos = [], antes = 0;
-  function entre(a, b) { return a + Math.random() * (b - a); }
-  function novo(noAlto) {
-    var estrela = Math.random() < 0.35;
-    var r = estrela ? entre(4, 8) : entre(1.2, 3.4);
-    return { x: entre(0, L), y: noAlto ? entre(-40, -10) : entre(0, A), r: r, estrela: estrela,
-      queda: entre(18, 34) + r * 3, balanco: entre(8, 26), fase: entre(0, 6.28), vel: entre(0.4, 1),
-      giro: entre(0, 6.28), gira: entre(-0.5, 0.5), forca: entre(0.35, 0.7) };
-  }
-  function ajustar() {
-    var escala = Math.min(window.devicePixelRatio || 1, 2);
-    L = document.documentElement.clientWidth; A = window.innerHeight;
-    tela.width = L * escala; tela.height = A * escala;
-    ctx.setTransform(escala, 0, 0, escala, 0, 0);
-    var quantos = Math.round(Math.max(28, Math.min(90, L / 15)));
-    while (flocos.length < quantos) flocos.push(novo(false));
-    flocos.length = quantos;
-  }
-  function estrelinha(r) {
-    ctx.beginPath();
-    for (var i = 0; i < 6; i++) {
-      ctx.rotate(Math.PI / 3);
-      ctx.moveTo(0, 0); ctx.lineTo(0, -r);
-      ctx.moveTo(0, -r * 0.55); ctx.lineTo(r * 0.28, -r * 0.82);
-      ctx.moveTo(0, -r * 0.55); ctx.lineTo(-r * 0.28, -r * 0.82);
-    }
-    ctx.stroke();
-  }
-  function desenhar(agora) {
-    var dt = Math.min((agora - antes) / 1000 || 0, 0.05);
-    antes = agora;
-    ctx.clearRect(0, 0, L, A);
-    for (var i = 0; i < flocos.length; i++) {
-      var f = flocos[i];
-      f.y += f.queda * dt; f.fase += f.vel * dt; f.giro += f.gira * dt;
-      if (f.y > A + 12) f = flocos[i] = novo(true);
-      var x = f.x + Math.sin(f.fase) * f.balanco;
-      ctx.save();
-      ctx.translate(x, f.y);
-      ctx.globalAlpha = f.forca;
-      if (f.estrela) {   /* azul bem claro, para aparecer também no fundo branco */
-        ctx.rotate(f.giro); ctx.strokeStyle = "#9cc4ee"; ctx.lineWidth = 1.1; ctx.lineCap = "round"; estrelinha(f.r);
-      } else {
-        ctx.fillStyle = "#e6f2ff"; ctx.shadowColor = "rgba(90,140,200,.65)"; ctx.shadowBlur = 4;
-        ctx.beginPath(); ctx.arc(0, 0, f.r, 0, 6.2832); ctx.fill();
-      }
-      ctx.restore();
-    }
-    window.requestAnimationFrame(desenhar);
-  }
-  ajustar();
-  window.addEventListener("resize", ajustar);
-  window.requestAnimationFrame(desenhar);
 })();
 </script>
 
