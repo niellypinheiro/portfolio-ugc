@@ -348,10 +348,6 @@ a.trab:hover .trab-midia{transform:translateY(-3px);box-shadow:0 14px 28px -12px
 .sobre-foto .foto-moldura.papel{background:none;border:0;box-shadow:none;border-radius:0}
 </style>
 <noscript><style>.revela{opacity:1!important;transform:none!important}</style></noscript>
-<script>
-/* Faixa de Verão e Carnaval: some sozinha depois do Carnaval (terça, 9 de fevereiro de 2027). */
-if (new Date() >= new Date(2027, 1, 10)) document.documentElement.classList.add("sem-aviso");
-</script>
 </head>
 <body>
 <a class="pular" href="#conteudo">Pular para o conteúdo</a>
@@ -362,11 +358,36 @@ if (new Date() >= new Date(2027, 1, 10)) document.documentElement.classList.add(
 
 <div class="aviso-topo" id="avisoTopo" role="region" aria-label="Aviso">
   <div class="aviso-in">
-    <span class="aviso-pilula">Agenda 2027 aberta</span>
-    <span class="aviso-texto"><span class="aviso-longo">conteúdo para </span>Verão e Carnaval</span>
+    <span class="aviso-pilula" id="avisoAgenda">Agenda aberta</span>
+    <span class="aviso-texto"><span class="aviso-longo" id="avisoAntes">conteúdo para </span><span id="avisoData">a sua próxima campanha</span></span>
     <a class="aviso-link" href="#contato"><span class="aviso-longo">reservar agenda →</span></a>
   </div>
 </div>
+<script>
+/* A FAIXA TROCA SOZINHA, todo ano. Cada linha: [último dia em que aparece (mês e dia: 131 = 31/01), texto antes, data, cores].
+   A troca acontece antes da data, na época em que as marcas fecham o conteúdo. */
+var CALENDARIO_FAIXA = [
+  [131,  "conteúdo para ",   "Verão e Carnaval",    "#c2185b,#d9480f 55%,#6d28d9"],
+  [315,  "conteúdo para ",   "Mulher e Consumidor", "#9d174d,#c2185b 55%,#6d28d9"],
+  [430,  "conteúdo para o ", "Dia das Mães",        "#a8326b,#c2185b 55%,#8e3b76"],
+  [531,  "conteúdo para o ", "Dia dos Namorados",   "#9f1239,#be123c 55%,#86198f"],
+  [731,  "conteúdo para o ", "Dia dos Pais",        "#1e3a8a,#1d4ed8 55%,#0f766e"],
+  [925,  "conteúdo para ",   "Cliente e Crianças",  "#6d28d9,#1d4ed8 55%,#0f766e"],
+  [1115, "conteúdo para a ", "Black Friday",        "#111111,#27272a 55%,#111111"],
+  [1225, "conteúdo para o ", "Natal",               "#b3122f,#8c0f28 50%,#0f5c3a"],
+  [1231, "conteúdo para ",   "Verão e Carnaval",    "#c2185b,#d9480f 55%,#6d28d9"]
+];
+function mostrarFaixa(hoje) {
+  var diaMes = (hoje.getMonth() + 1) * 100 + hoje.getDate();
+  var f = CALENDARIO_FAIXA.filter(function (x) { return diaMes <= x[0]; })[0];
+  var ano = hoje.getFullYear() + (diaMes > 1225 ? 1 : 0);   /* depois do Natal já vale a agenda do ano seguinte */
+  document.getElementById("avisoAgenda").textContent = "Agenda " + ano + " aberta";
+  document.getElementById("avisoAntes").textContent = f[1];
+  document.getElementById("avisoData").textContent = f[2];
+  document.getElementById("avisoTopo").style.background = "linear-gradient(90deg," + f[3] + ")";
+}
+mostrarFaixa(new Date());
+</script>
 
 <header class="topo" id="topo">
   <div class="topo-in">
@@ -1600,8 +1621,9 @@ const DEPOIMENTOS = [
     "Sobre": "About", "Cases de sucesso": "Success stories", "Trabalhos": "Work", "Fotos": "Photos",
     "Serviços": "Services", "Números": "Numbers", "Contato": "Contact",
     "Portfólio UGC": "UGC Portfolio",
-    "Agenda 2027 aberta": "Now booking 2027",
-    "conteúdo para": "content for", "Verão e Carnaval": "Summer and Carnival",
+    "conteúdo para": "content for", "conteúdo para o": "content for", "conteúdo para a": "content for",
+    "Verão e Carnaval": "Summer and Carnival", "Mulher e Consumidor": "Women's and Consumer Day", "Dia das Mães": "Mother's Day",
+    "Dia dos Namorados": "Valentine's Day", "Dia dos Pais": "Father's Day", "Cliente e Crianças": "Customer and Children's Day", "Natal": "Christmas",
     "reservar agenda →": "book your spot →",
     "Vídeos UGC orgânicos e naturais que humanizam a sua marca e criam conexão de verdade com o público.": "Organic, natural UGC videos that humanize your brand and create a real connection with your audience.",
     "Falar comigo": "Talk to me", "Ver os trabalhos": "See my work",
@@ -1698,6 +1720,7 @@ const DEPOIMENTOS = [
   ];
   var REGRAS = [
     [/^Tudo certo, (.+)!$/, "All set, $1!"],
+    [/^Agenda (\d{4}) aberta$/, "Now booking $1"],
     [/^([\d.,]+)\s*mil\s+(?:visualizações|views)$/i, function (m, n) { return n.replace(",", ".") + " thousand views"; }],
     [/^([\d.,]+\s*[KkMm]?)\s+visualizações$/, "$1 views"]
   ];
