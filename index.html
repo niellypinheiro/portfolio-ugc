@@ -153,6 +153,7 @@ html.sem-aviso .aviso-topo{display:none}
 .faixa:hover .faixa-trilho{animation-play-state:paused}
 @keyframes correr{to{transform:translateX(-50%)}}
 .faixa-item{display:flex;align-items:center;gap:clamp(22px,3vw,38px);padding-right:clamp(22px,3vw,38px);white-space:nowrap}
+.bolinha{position:relative;display:block;flex:none;line-height:0}
 .faixa-logo{width:clamp(56px,8vw,72px);height:clamp(56px,8vw,72px);border-radius:50%;object-fit:cover;padding:3px;border:3px solid transparent;background:linear-gradient(#fff,#fff) padding-box,var(--gradiente) border-box}
 
 /* ---------- 2. sobre mim ---------- */
@@ -364,27 +365,45 @@ a.trab:hover .trab-midia{transform:translateY(-3px);box-shadow:0 14px 28px -12px
   </div>
 </div>
 <script>
-/* A FAIXA TROCA SOZINHA, todo ano. Cada linha: [último dia em que aparece (mês e dia: 131 = 31/01), texto antes, data, cores].
-   A troca acontece antes da data, na época em que as marcas fecham o conteúdo. */
-var CALENDARIO_FAIXA = [
-  [131,  "conteúdo para ",   "Verão e Carnaval",    "#c2185b,#d9480f 55%,#6d28d9"],
-  [315,  "conteúdo para ",   "Mulher e Consumidor", "#9d174d,#c2185b 55%,#6d28d9"],
-  [430,  "conteúdo para o ", "Dia das Mães",        "#a8326b,#c2185b 55%,#8e3b76"],
-  [531,  "conteúdo para o ", "Dia dos Namorados",   "#9f1239,#be123c 55%,#86198f"],
-  [731,  "conteúdo para o ", "Dia dos Pais",        "#1e3a8a,#1d4ed8 55%,#0f766e"],
-  [925,  "conteúdo para ",   "Cliente e Crianças",  "#6d28d9,#1d4ed8 55%,#0f766e"],
-  [1115, "conteúdo para a ", "Black Friday",        "#111111,#27272a 55%,#111111"],
-  [1225, "conteúdo para o ", "Natal",               "#b3122f,#8c0f28 50%,#0f5c3a"],
-  [1231, "conteúdo para ",   "Verão e Carnaval",    "#c2185b,#d9480f 55%,#6d28d9"]
-];
+/* A FAIXA E OS ENFEITES TROCAM SOZINHOS, todo ano. Cada linha: [último dia em que aparece (mês e dia: 131 = 31/01), texto antes, data, cores, tema dos enfeites].
+   A troca acontece antes da data, na época em que as marcas fecham o conteúdo. Carnaval, Páscoa e Dia das Mães mudam de dia, por isso são calculados. */
+function domingoDePascoa(a) {
+  var g = a % 19, s = Math.floor(a / 100), r = a % 100;
+  var h = (19 * g + s - Math.floor(s / 4) - Math.floor((s - Math.floor((s + 8) / 25) + 1) / 3) + 15) % 30;
+  var l = (32 + 2 * (s % 4) + 2 * Math.floor(r / 4) - h - r % 4) % 7;
+  var v = h + l - 7 * Math.floor((g + 11 * h + 22 * l) / 451) + 114;
+  return new Date(a, Math.floor(v / 31) - 1, v % 31 + 1);
+}
+function mesDia(d) { return (d.getMonth() + 1) * 100 + d.getDate(); }
+function calendarioFaixa(ano) {
+  var pascoa = domingoDePascoa(ano);
+  var carnaval = new Date(ano, pascoa.getMonth(), pascoa.getDate() - 47);
+  var maes = 508 + (7 - new Date(ano, 4, 1).getDay()) % 7;   /* segundo domingo de maio */
+  var VERAO = "#c2185b,#d9480f 55%,#6d28d9";
+  return [
+    [mesDia(carnaval), "conteúdo para ",   "Verão e Carnaval",    VERAO, "carnaval"],
+    [315,              "conteúdo para ",   "Mulher e Consumidor", "#9d174d,#c2185b 55%,#6d28d9", ""],
+    [mesDia(pascoa),   "conteúdo para a ", "Páscoa",              "#7c3aed,#be185d 55%,#c2410c", "pascoa"],
+    [maes,             "conteúdo para o ", "Dia das Mães",        "#a8326b,#c2185b 55%,#8e3b76", "maes"],
+    [531,              "conteúdo para o ", "Dia dos Namorados",   "#9f1239,#be123c 55%,#86198f", ""],
+    [731,              "conteúdo para o ", "Dia dos Pais",        "#1e3a8a,#1d4ed8 55%,#0f766e", ""],
+    [925,              "conteúdo para ",   "Cliente e Crianças",  "#6d28d9,#1d4ed8 55%,#0f766e", ""],
+    [1115,             "conteúdo para a ", "Black Friday",        "#111111,#27272a 55%,#111111", ""],
+    [1225,             "conteúdo para o ", "Natal",               "#b3122f,#8c0f28 50%,#0f5c3a", "natal"],
+    [1231,             "conteúdo para ",   "Verão e Carnaval",    VERAO, "carnaval"]
+  ];
+}
 function mostrarFaixa(hoje) {
-  var diaMes = (hoje.getMonth() + 1) * 100 + hoje.getDate();
-  var f = CALENDARIO_FAIXA.filter(function (x) { return diaMes <= x[0]; })[0];
+  var diaMes = mesDia(hoje), linhas = calendarioFaixa(hoje.getFullYear());
+  var f = linhas.filter(function (x) { return diaMes <= x[0]; })[0];
+  var pedido = /[?&]tema=(natal|pascoa|maes|carnaval)/.exec(window.location.search);   /* para conferir um tema fora da época */
+  if (pedido) f = linhas.filter(function (x) { return x[4] === pedido[1]; })[0];
   var ano = hoje.getFullYear() + (diaMes > 1225 ? 1 : 0);   /* depois do Natal já vale a agenda do ano seguinte */
   document.getElementById("avisoAgenda").textContent = "Agenda " + ano + " aberta";
   document.getElementById("avisoAntes").textContent = f[1];
   document.getElementById("avisoData").textContent = f[2];
   document.getElementById("avisoTopo").style.background = "linear-gradient(90deg," + f[3] + ")";
+  document.documentElement.setAttribute("data-tema", f[4]);
 }
 mostrarFaixa(new Date());
 </script>
@@ -980,7 +999,7 @@ const DEPOIMENTOS = [
     for (var rep = 0; rep < 6; rep++) {
       MARCAS.forEach(function (m) {
         trilho.append(h("span", { class: "faixa-item" + (rep ? " dup" : "") },
-          h("img", { class: "faixa-logo", src: "marcas/" + m.logo, alt: "", "aria-hidden": "true", decoding: "async", width: 96, height: 96 })));
+          h("span", { class: "bolinha" }, h("img", { class: "faixa-logo", src: "marcas/" + m.logo, alt: "", "aria-hidden": "true", decoding: "async", width: 96, height: 96 }))));
       });
     }
   }
@@ -1605,6 +1624,8 @@ const DEPOIMENTOS = [
 })();
 </script>
 
+<script src="temas/temas.js"></script>
+
 <!-- ============ IDIOMA: português / inglês ============ -->
 <script>
 /* Troca de idioma. O site é escrito em português. Quando a pessoa clica em EN, cada texto que está
@@ -1622,7 +1643,7 @@ const DEPOIMENTOS = [
     "Serviços": "Services", "Números": "Numbers", "Contato": "Contact",
     "Portfólio UGC": "UGC Portfolio",
     "conteúdo para": "content for", "conteúdo para o": "content for", "conteúdo para a": "content for",
-    "Verão e Carnaval": "Summer and Carnival", "Mulher e Consumidor": "Women's and Consumer Day", "Dia das Mães": "Mother's Day",
+    "Verão e Carnaval": "Summer and Carnival", "Mulher e Consumidor": "Women's and Consumer Day", "Dia das Mães": "Mother's Day", "Páscoa": "Easter",
     "Dia dos Namorados": "Valentine's Day", "Dia dos Pais": "Father's Day", "Cliente e Crianças": "Customer and Children's Day", "Natal": "Christmas",
     "reservar agenda →": "book your spot →",
     "Vídeos UGC orgânicos e naturais que humanizam a sua marca e criam conexão de verdade com o público.": "Organic, natural UGC videos that humanize your brand and create a real connection with your audience.",
