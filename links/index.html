@@ -69,9 +69,12 @@ a.item:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(20,20,40,.12)
 .txt small{display:block;margin-top:2px;color:var(--suave);font-size:.84rem;line-height:1.35}
 .seta{flex:0 0 auto;color:#b5b5be;font-size:1.3rem;line-height:1}
 
-/* destaque do portfólio: anel em degradê */
-.item.destaque{border:2px solid transparent;background:linear-gradient(#fff,#fff) padding-box,var(--gradiente) border-box}
-.item.destaque .ico{background:var(--gradiente);color:#fff}
+/* destaque dos produtos (Cacto e Planner): maiores e com anel em degradê */
+.item.destaque{padding:18px 14px;gap:12px;border:2px solid transparent;background:linear-gradient(#fff,#fff) padding-box,var(--gradiente) border-box}
+.item.destaque .ico{flex-basis:58px;width:58px;height:58px;border-radius:18px;font-size:32px}
+.item.destaque strong{font-size:1.06rem;letter-spacing:-.01em}
+.item.destaque small{font-size:.88rem}
+.item.portfolio .ico{background:var(--gradiente);color:#fff}
 
 /* produtos: detalhes rosa e verde (Cacto) e lilás (Planner) */
 .item.planner .ico{background:linear-gradient(140deg,#FCE8F0,#F1E8FC)}
@@ -115,26 +118,26 @@ a.item:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(20,20,40,.12)
     </nav>
   </header>
 
-  <h2>Trabalhe comigo</h2>
-  <div class="lista">
-    <a class="item destaque" href="https://niellypinheiro.com.br/">
-      <span class="ico" aria-hidden="true">🎬</span>
-      <span class="txt"><strong>Meu portfólio UGC</strong><small>Vídeos, marcas com quem já trabalhei e como fechar uma parceria</small></span>
-      <span class="seta" aria-hidden="true">›</span>
-    </a>
-  </div>
-
   <h2>Quer ser criadora também?</h2>
   <p class="convite">As ferramentas que eu uso pra organizar meu trabalho e fechar parcerias, agora pra você <em>começar hoje</em>.</p>
   <div class="lista">
-    <a class="item planner" href="https://pay.kiwify.com.br/4OG8LAx" target="_blank" rel="noopener">
+    <a class="item destaque cacto" href="https://cactougc.com.br/" target="_blank" rel="noopener">
+      <span class="ico foto" aria-hidden="true"><img src="https://cactougc.com.br/icon-192.png" alt=""></span>
+      <span class="txt"><strong>Cacto UGC</strong><small>O app que te leva do zero aos primeiros trabalhos de UGC</small><span class="selo verde">APP · COMECE GRÁTIS</span></span>
+      <span class="seta" aria-hidden="true">›</span>
+    </a>
+    <a class="item destaque planner" href="https://pay.kiwify.com.br/4OG8LAx" target="_blank" rel="noopener">
       <span class="ico" aria-hidden="true">🌸</span>
       <span class="txt"><strong>Planner da Criadora 2027</strong><small>Seu ano inteiro no Notion: metas, conteúdos, marcas e dinheiro</small><span class="selo rosa">NOVO · NOTION</span></span>
       <span class="seta" aria-hidden="true">›</span>
     </a>
-    <a class="item cacto" href="https://cactougc.com.br/" target="_blank" rel="noopener">
-      <span class="ico foto" aria-hidden="true"><img src="https://cactougc.com.br/icon-192.png" alt=""></span>
-      <span class="txt"><strong>Cacto UGC</strong><small>O app que te leva do zero aos primeiros trabalhos de UGC</small><span class="selo verde">APP · COMECE GRÁTIS</span></span>
+  </div>
+
+  <h2>Trabalhe comigo</h2>
+  <div class="lista">
+    <a class="item portfolio" href="https://niellypinheiro.com.br/">
+      <span class="ico" aria-hidden="true">🎬</span>
+      <span class="txt"><strong>Meu portfólio UGC</strong><small>Vídeos, marcas com quem já trabalhei e como fechar uma parceria</small></span>
       <span class="seta" aria-hidden="true">›</span>
     </a>
   </div>
