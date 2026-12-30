@@ -9,7 +9,10 @@
   "use strict";
   const P = window.Painel, h = P.h;
 
-  const PERIODOS = [[7, "7 dias"], [30, "30 dias"], [90, "90 dias"], [365, "1 ano"]];
+  /* "mes" e "mesant" são o mês do calendário (este e o anterior). Neles o ranking só conta
+     publicações feitas dentro do próprio mês, que é o que vale para a disputa do mês. */
+  const nomeDoMes = (atras) => { const d = new Date(); d.setDate(1); d.setMonth(d.getMonth() - atras); const n = d.toLocaleDateString("pt-BR", { month: "long" }); return n.charAt(0).toUpperCase() + n.slice(1); };
+  const PERIODOS = [["mes", nomeDoMes(0)], ["mesant", nomeDoMes(1)], [7, "7 dias"], [30, "30 dias"], [90, "90 dias"], [365, "1 ano"]];
   const ORDENS = [["interacoes", "Melhores"], ["curtidas", "Mais curtidos"], ["comentarios", "Mais comentados"], ["salvos", "Mais salvos"], ["visualizacoes", "Mais vistos"]];
   const DIAS = ["Segunda", "Terça", "Quarta", "Quinta", "Sexta", "Sábado", "Domingo"];
   const FAIXAS = ["Madrugada (0h às 6h)", "Manhã (6h às 12h)", "Tarde (12h às 18h)", "Noite (18h às 24h)"];
@@ -66,7 +69,7 @@
     async renderizar(raiz) {
       let periodo = 30, ordem = "interacoes";
       try {
-        const s = parseInt(localStorage.getItem("instagram_periodo"), 10); if (PERIODOS.some((x) => x[0] === s)) periodo = s;
+        const s = localStorage.getItem("instagram_periodo"); const salvo = PERIODOS.find((x) => String(x[0]) === s); if (salvo) periodo = salvo[0];
         const o = localStorage.getItem("instagram_ordem"); if (ORDENS.some((x) => x[0] === o)) ordem = o;
       } catch (e) { /* sem armazenamento: usa o padrão */ }
 
@@ -151,8 +154,17 @@
           return;
         }
 
-        const inicio = new Date(); inicio.setDate(inicio.getDate() - (periodo - 1)); inicio.setHours(0, 0, 0, 0);
-        const doPeriodo = posts.filter((p) => p.publicado_em && new Date(p.publicado_em) >= inicio);
+        const porMes = periodo === "mes" || periodo === "mesant";
+        const inicio = new Date(); inicio.setHours(0, 0, 0, 0);
+        let fim = null;
+        if (porMes) {
+          inicio.setDate(1);
+          if (periodo === "mesant") { fim = new Date(inicio); inicio.setMonth(inicio.getMonth() - 1); }
+        } else inicio.setDate(inicio.getDate() - (periodo - 1));
+        const noIntervalo = (iso) => { if (!iso) return false; const d = new Date(iso); return d >= inicio && (!fim || d < fim); };
+        const nomeMes = porMes ? nomeDoMes(periodo === "mes" ? 0 : 1) : "";
+        const doPeriodo = posts.filter((p) => noIntervalo(p.publicado_em));
+        const idsDoPeriodo = new Set(doPeriodo.map((p) => p.id));
         const diaAtual = dias[0] || null;
         const meuUsuario = diaAtual && diaAtual.usuario ? String(diaAtual.usuario).toLowerCase() : "";
 
@@ -160,8 +172,9 @@
         const comAlcance = doPeriodo.filter((p) => p.alcance != null && p.alcance > 0);
         const taxa = comAlcance.length ? (soma(comAlcance, interacoesDe) / soma(comAlcance, (p) => p.alcance)) * 100 : null;
         const antigo = dias.find((d) => new Date(d.dia) <= inicio) || dias[dias.length - 1];
-        const crescimento = diaAtual && antigo && antigo.dia !== diaAtual.dia && antigo.seguidores != null && diaAtual.seguidores != null ? diaAtual.seguidores - antigo.seguidores : null;
-        const dentro = (c) => c.publicado_em && new Date(c.publicado_em) >= inicio && (!meuUsuario || String(c.usuario || "").toLowerCase() !== meuUsuario);
+        const crescimento = !fim && diaAtual && antigo &&antigo.dia !== diaAtual.dia && antigo.seguidores != null && diaAtual.seguidores != null ? diaAtual.seguidores - antigo.seguidores : null;
+        /* No mês do calendário, o comentário também precisa ser num post publicado naquele mês */
+        const dentro = (c) => noIntervalo(c.publicado_em) && (!porMes || idsDoPeriodo.has(c.post_id)) && (!meuUsuario || String(c.usuario || "").toLowerCase() !== meuUsuario);
         /* REGRA DO RANKING: cada pessoa vale UM comentário por post (o primeiro que ela fez).
            Os comentários repetidos no mesmo post não somam, para ninguém subir no ranking só por disparar comentários.
            O comentário também precisa ter palavras (só emoji não vale).
@@ -275,7 +288,7 @@
         const notaSemNome = semNome ? " " + P.numero(semNome) + (semNome === 1 ? " comentário veio" : " comentários vieram") + " sem o nome de quem comentou (o Instagram não informa para todas as contas) e " + (semNome === 1 ? "não entra" : "não entram") + " no ranking." : "";
         const quemComenta = rankingTela.length
           ? h("div", null, linhasComBarra(rankingTela, (n, q) => postsComentados(n) + (q ? " (+" + q + " ignorado" + (q === 1 ? "" : "s") + ")" : "")),
-              h("p", { class: "dica", text: "Cada pessoa vale 1 comentário por post, e o comentário precisa ter palavras (só emoji não conta; palavra com emoji conta). Os \"ignorados\" são comentários repetidos no mesmo post ou só com emoji. Só aparecem comentários dos posts mais recentes buscados. Respostas suas não entram na conta." + (soEmoji ? " " + P.numero(soEmoji) + (soEmoji === 1 ? " comentário sem palavras foi ignorado." : " comentários sem palavras foram ignorados.") : "") + notaSemNome }))
+              h("p", { class: "dica", text: "Cada pessoa vale 1 comentário por post, e o comentário precisa ter palavras (só emoji não conta; palavra com emoji conta). Os \"ignorados\" são comentários repetidos no mesmo post ou só com emoji. Só aparecem comentários dos posts mais recentes buscados. Respostas suas não entram na conta." + (soEmoji ? " " + P.numero(soEmoji) + (soEmoji === 1 ? " comentário sem palavras foi ignorado." : " comentários sem palavras foram ignorados.") : "") + notaSemNome + (porMes ? " Em " + nomeMes + " só contam as publicações feitas em " + nomeMes + "." : "") }))
           : semNome ? vazio("Os comentários chegaram, mas sem o nome de quem comentou (o Instagram não informa para todas as contas).")
           : soEmoji ? vazio("Houve comentários no período, mas todos sem palavras (só emoji), então nenhum entra no ranking.")
           : vazio(comentarios.length ? "Ninguém comentou nos posts desse período." : "Ainda não há comentários guardados. Se já tem comentários no Instagram, clique em Atualizar agora e confira se o aviso fala de permissão de comentários.");
@@ -310,7 +323,7 @@
               h("a", { class: "ig-nome", href: "https://www.instagram.com/" + encodeURIComponent(nome) + "/", target: "_blank", rel: "noopener noreferrer", text: "@" + nome }),
               h("div", { class: "ig-det", text: postsComentados(x.n) + (x.repetidos ? " (+" + x.repetidos + " ignorado" + (x.repetidos === 1 ? "" : "s") + ")" : "") }));
           };
-          tela.append(h("div", { class: "secao" }, cartao("Pódio: quem comentou em mais posts no período", h("div", { class: "ig-podio" }, ranking.slice(0, 3).map(lugar)))));
+          tela.append(h("div", { class: "secao" }, cartao(porMes ? "Pódio de " + nomeMes + ": só publicações do mês" : "Pódio: quem comentou em mais posts no período",h("div", { class: "ig-podio" }, ranking.slice(0, 3).map(lugar)))));
         }
 
         tela.append(h("div", { class: "secao tres-colunas" },
