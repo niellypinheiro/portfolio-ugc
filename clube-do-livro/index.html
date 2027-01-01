@@ -592,12 +592,23 @@ $("opiniao").addEventListener("click", e => { if (e.target === $("opiniao") || e
 function aleatorio(n) { const lim = Math.floor(2 ** 32 / n) * n, b = new Uint32Array(1); do crypto.getRandomValues(b); while (b[0] >= lim); return b[0] % n; }
 function embaralhar(a) { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = aleatorio(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; }
 const pausa = ms => new Promise(r => setTimeout(r, ms));
+// livros que já saíram para um mês e foram desfeitos: no novo sorteio do mesmo mês, dá a vez aos outros
+function jaSaiu(onde, mes) { try { const x = JSON.parse(guardado("saiu-" + onde)); return x?.mes === mes ? x.ids : []; } catch { return []; } }
+const anotarSaiu = (onde, mes, ids) => guardar("saiu-" + onde, JSON.stringify({mes, ids:[...new Set([...jaSaiu(onde, mes), ...ids])]}));
+const anotarLista = () => d.sorteio && anotarSaiu("lista", d.sorteio.inicio, d.sorteio.ids.slice(0, d.sorteio.porMes));
+function ordemNova() {
+  const tira = () => respeitarSeries(embaralhar(d.livros.map(l => l.id))), velhos = jaSaiu("lista", d.inicio); let o = tira();
+  for (let i = 0; i < 400 && o.slice(0, d.porMes).some(x => velhos.includes(x)); i++) o = tira();
+  if (o.slice(0, d.porMes).some(x => velhos.includes(x))) guardar("saiu-lista", null);  // todos já tiveram a vez
+  return o;
+}
 $("sortear").addEventListener("click", async () => {
   const n = d.livros.length, t = total();
   if (d.sorteio && !confirm("Já existe um sorteio. Quer apagar esse resultado e sortear de novo?")) return;
   if (n < t && !confirm(`A lista tem ${n} de ${t} livros. Quer sortear só com esses ${n}?`)) return;
   const calmo = matchMedia("(prefers-reduced-motion:reduce)").matches;
-  d.sorteio = {ids: respeitarSeries(embaralhar(d.livros.map(l => l.id))).slice(0, t), porMes: d.porMes, inicio: d.inicio};
+  anotarLista();
+  d.sorteio = {ids: ordemNova().slice(0, t), porMes: d.porMes, inicio: d.inicio};
   d.livros.forEach(l => l.lido = false); salvar();
   $("sortear").disabled = true;
   if (!calmo) { $("globoGira").innerHTML = globo("b"); $("gira").showModal(); await pausa(2600); $("gira").close(); }
@@ -646,7 +657,7 @@ $("zap").addEventListener("click", () => {
   const final = location.protocol.startsWith("http") ? "\n\nVer com as capas: " + linkLista() : "";
   open("https://wa.me/?text=" + encodeURIComponent(`📚 ${d.nome || "Nosso clube do livro"}\n\n${linhas.join("\n")}${final}`), "_blank", "noopener");
 });
-$("desfaz").addEventListener("click", () => { if (confirm("Apagar o resultado do sorteio? Os livros continuam na lista.")) { d.sorteio = null; pintar(); } });
+$("desfaz").addEventListener("click", () => { if (confirm("Apagar o resultado do sorteio? Os livros continuam na lista.")) { anotarLista(); d.sorteio = null; pintar(); } });
 
 /* ---------- cliques e ajustes ---------- */
 document.addEventListener("click", e => {
@@ -1143,6 +1154,8 @@ async function sortearNoClube() {
     await lerClube(clube.id);  // alguém pode ter mudado os livros há pouco
     if (sorteios() !== t) { avisar("Alguém do clube acabou de sortear!"); return; }
     const fora = noGlobo().filter(l => anterior(l, clube.livros)?.mes === null).map(l => l.n);
+    const livres = noGlobo().filter(l => !fora.includes(l.n)), velhos = jaSaiu(clube.id, t);
+    if (livres.filter(l => !velhos.includes(l.n)).length >= Math.min(clube.por_mes, livres.length)) fora.push(...velhos); else guardar("saiu-" + clube.id, null);
     await pedir("_sortear", {p_id:clube.id, p_mes:t, p_fora:fora}); marcarVisto(t); await lerClube(clube.id);
   } catch (e) { avisar(traduzir(e)); try { await lerClube(clube.id); } catch {} }
   finally { ocupado = false; if (noClube()) pintarClube(); }
@@ -1167,7 +1180,7 @@ document.addEventListener("click", e => {
     serie: () => abrirSerie("c" + b.dataset.n, clube.livros), ordem: () => abrirSerie("", clube.livros),
     tiralivro: () => { const l = clube.livros.find(x => x.n === +b.dataset.n); if (confirm(`Tirar “${l.titulo}” do globo?`)) mexer("_livro_tirar", {p_livro:l.n}); },
     tiragente: () => { if (confirm(`Tirar ${b.dataset.nome} do clube? Com o código, a pessoa consegue entrar de novo. Para impedir, troque o código.`)) mexer("_tirar", {p_user:b.dataset.u}); },
-    desfazer: () => { if (confirm(`Desfazer o sorteio de ${mesDoClube(t - 1)}? ${clube.por_mes > 1 ? "Os livros voltam" : "O livro volta"} para o globo, para o clube todo.`)) mexer("_desfazer", {}, "Sorteio desfeito"); },
+    desfazer: () => { if (confirm(`Desfazer o sorteio de ${mesDoClube(t - 1)}? ${clube.por_mes > 1 ? "Os livros voltam" : "O livro volta"} para o globo, para o clube todo.`)) { anotarSaiu(clube.id, t - 1, clube.livros.filter(l => l.mes === t - 1).map(l => l.n)); mexer("_desfazer", {}, "Sorteio desfeito"); } },
     novocodigo: () => { if (confirm("Trocar o código? O convite antigo para de funcionar. Quem já está no clube continua.")) mexer("_trocar_codigo", {}, "Código novo criado"); },
     sair: () => deixarClube("_tirar", {p_user:eu.id}, `Sair do clube ${clube.nome}?`),
     apagar: () => deixarClube("_apagar", {}, `Apagar o clube ${clube.nome}? Os livros e os sorteios somem para todo mundo. Não dá para desfazer.`),
