@@ -111,7 +111,7 @@ dialog::backdrop{background:#2c0a15b8}
 .loja a{color:var(--cereja);font-weight:700;min-height:44px;display:flex;flex-direction:column;justify-content:center;line-height:1.25}
 .loja small{font-weight:400;color:var(--suave);font-size:13px}
 .loja .verla{justify-content:center;align-items:center;background:var(--rosa);border-radius:10px;height:46px;text-decoration:none}
-.declara{color:var(--tinta);font-size:15px;font-weight:600;margin:14px 0}
+.declara{color:var(--suave);font-size:13px;margin:10px 0}
 .valor{display:flex;align-items:center;gap:6px;border:2px solid #eab8c5;border-radius:10px;padding:0 10px;height:46px}
 .valor input{border:0;width:100%;height:100%;outline:0;background:none;font-size:16px}
 .valor:focus-within{border-color:#1463d8}
@@ -260,7 +260,7 @@ footer a{color:var(--cereja)}
   <div class="acoes"><button class="bt" data-vai="clube">Criar clube com código</button><button class="bt leve" id="link2">Copiar link da lista</button></div>
 </div></section>
 
-<footer class="faixa"><div class="dentro"><p id="declara" class="declara"></p><span id="ondeSalva"></span> Para outra pessoa ver, mande o link da lista. Capas: Apple Books e Open Library. <a href="privacidade.html">Privacidade</a></div></footer>
+<footer class="faixa"><div class="dentro"><span id="ondeSalva"></span> Para outra pessoa ver, mande o link da lista. Capas: Apple Books e Open Library. <a href="privacidade.html">Privacidade</a><p id="declara" class="declara"></p></div></footer>
 
 <div class="barra so-sorteio"><div class="dentro"><p id="status" role="status"></p><button class="bt" id="sortear">Sortear</button></div></div>
 
@@ -279,7 +279,7 @@ footer a{color:var(--cereja)}
 let familia = new URLSearchParams(location.search).has("familia");
 try { if (familia) localStorage.setItem("livro-da-vez-familia", "1"); else familia = localStorage.getItem("livro-da-vez-familia") === "1"; } catch {}
 const AMAZON_TAG = familia ? "" : "niellypinheir-20";
-const AVISO = "Como participante do Programa de Associados da Amazon, sou remunerado pelas compras qualificadas efetuadas.";
+const AVISO = "Como associada da Amazon, ganho com compras qualificadas.";
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
