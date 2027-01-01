@@ -94,6 +94,7 @@ a.item:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(20,20,40,.12)
 .ir{flex:0 0 auto;display:grid;place-items:center;padding:0 16px;border-radius:12px;background:var(--tinta);color:#fff;font-weight:800;font-size:.86rem}
 .ir:hover{background:var(--roxo)}
 
+.aviso-amazon{margin:-4px 4px 4px;font-size:.78rem;line-height:1.4;color:var(--suave)}
 .rodape{margin-top:34px;text-align:center;font-size:.8rem;color:var(--suave)}
 .rodape a{font-weight:700;color:var(--tinta)}
 .toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,30px);opacity:0;background:var(--tinta);color:#fff;font-weight:700;font-size:.9rem;padding:11px 18px;border-radius:999px;transition:.25s;pointer-events:none}
@@ -142,8 +143,16 @@ a.item:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(20,20,40,.12)
     </a>
   </div>
 
-  <h2>Meus cupons</h2>
+  <h2>Minhas lojas e cupons</h2>
   <div class="lista">
+    <!-- link de afiliada da Amazon: a tag niellypinheir-20 é o que gera a comissão -->
+    <a class="item" href="https://www.amazon.com.br/?tag=niellypinheir-20" target="_blank" rel="noopener sponsored">
+      <span class="ico" style="background:#fff;border:1px solid var(--linha)" aria-hidden="true">📦</span>
+      <span class="txt"><strong>Comprar na Amazon</strong><small>Livros, beleza e achados pra rotina, pelo meu link</small></span>
+      <span class="seta" aria-hidden="true">›</span>
+    </a>
+    <p class="aviso-amazon">Como participante do Programa de Associados da Amazon, sou remunerado pelas compras qualificadas efetuadas.</p>
+
     <a class="item" href="https://vt.tiktok.com/ZS951tYM9FQQ1-n2TiU/" target="_blank" rel="noopener">
       <span class="ico" style="background:#fff;border:1px solid var(--linha)" aria-hidden="true"><img src="https://www.google.com/s2/favicons?domain=tiktok.com&sz=64" alt=""></span>
       <span class="txt"><strong>Minha vitrine no TikTok Shop</strong><small>Tudo o que eu uso e indico, num lugar só</small></span>
