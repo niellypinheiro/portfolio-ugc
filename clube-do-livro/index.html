@@ -99,6 +99,8 @@ dialog::backdrop{background:#2c0a15b8}
 .loja{display:grid;grid-template-columns:minmax(0,1fr) 124px;gap:10px;align-items:center;padding:8px 0;border-top:1px solid #f3d5dc}
 .loja a{color:var(--cereja);font-weight:700;min-height:44px;display:flex;flex-direction:column;justify-content:center;line-height:1.25}
 .loja small{font-weight:400;color:var(--suave);font-size:13px}
+.loja .verla{justify-content:center;align-items:center;background:var(--rosa);border-radius:10px;height:46px;text-decoration:none}
+.declara{color:var(--tinta);font-size:15px;font-weight:600;margin:14px 0}
 .valor{display:flex;align-items:center;gap:6px;border:2px solid #eab8c5;border-radius:10px;padding:0 10px;height:46px}
 .valor input{border:0;width:100%;height:100%;outline:0;background:none;font-size:16px}
 .valor:focus-within{border-color:#1463d8}
@@ -165,7 +167,7 @@ dialog::backdrop{background:#2c0a15b8}
   <div class="acoes"><button class="bt leve" id="link2">Copiar link da lista</button></div>
 </div></section>
 
-<footer class="faixa"><div class="dentro">A lista fica salva neste aparelho. Para outra pessoa ver, mande o link da lista. Capas: Apple Books e Open Library.</div></footer>
+<footer class="faixa"><div class="dentro"><p id="declara" class="declara"></p>A lista fica salva neste aparelho. Para outra pessoa ver, mande o link da lista. Capas: Apple Books e Open Library.</div></footer>
 
 <div class="barra"><div class="dentro"><p id="status" role="status"></p><button class="bt" id="sortear">Sortear</button></div></div>
 
@@ -175,8 +177,13 @@ dialog::backdrop{background:#2c0a15b8}
 
 <script>
 {
-// Quando tiver cadastro no Amazon Associados, coloque o código aqui (ex.: "seunome-20").
-const AMAZON_TAG = "";
+// Código da Nielly no Amazon Associados.
+// A Amazon não permite que parentes e amigos comprem pelo link de afiliada: quem abre o site
+// com ?familia no endereço passa a usar, naquele aparelho, links da Amazon sem o código.
+let familia = new URLSearchParams(location.search).has("familia");
+try { if (familia) localStorage.setItem("livro-da-vez-familia", "1"); else familia = localStorage.getItem("livro-da-vez-familia") === "1"; } catch {}
+const AMAZON_TAG = familia ? "" : "niellypinheir-20";
+const AVISO = "Como participante do Programa de Associados da Amazon, sou remunerado pelas compras qualificadas efetuadas.";
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -205,7 +212,8 @@ const nomeMes = (inicio, i) => {
   const [a, m] = inicio.split("-").map(Number), dt = new Date(a, m - 1 + i, 1);
   return [dt.toLocaleDateString("pt-BR", {month:"long"}), dt.getFullYear()];
 };
-const melhor = l => Object.entries(l.precos || {}).sort((a, b) => a[1] - b[1])[0];
+// Regra da Amazon: preço dela só pode aparecer se vier da própria API. Por isso ela fica fora das anotações.
+const melhor = l => Object.entries(l.precos || {}).filter(([n]) => n !== "Amazon").sort((a, b) => a[1] - b[1])[0];
 
 let tempoAviso;
 function avisar(t) { $("aviso").textContent = t; $("aviso").hidden = false; clearTimeout(tempoAviso); tempoAviso = setTimeout(() => $("aviso").hidden = true, 3200); }
@@ -330,9 +338,10 @@ function abrirPrecos(id) {
   const l = aberto = livro(id); if (!l) return;
   const q = encodeURIComponent((l.titulo.replace(/\s*[(:].*$/, "") + " " + l.autor).trim());
   $("precos").innerHTML = `<div class="cab"><div class="capa">${capa(l)}</div><div><h2>${esc(l.titulo)}</h2><p class="autor">${esc(l.autor)}</p></div></div>
-  <p class="dica">Abra as lojas, veja o valor com frete e anote ao lado. O menor fica marcado.${l.ebook ? ` Para comparar: o e-book custava ${reais(l.ebook)} na Apple Books quando você adicionou.` : ""}</p>`
+  <p class="dica">Abra as lojas e veja o valor com frete. Anote os preços das lojas com campo: o menor anotado fica marcado. O da Amazon você confere no site dela.${l.ebook ? ` Para comparar: o e-book custava ${reais(l.ebook)} na Apple Books quando você adicionou.` : ""}</p>`
   + `<a class="bt google" href="https://www.google.com/search?udm=28&hl=pt-BR&gl=br&q=${encodeURIComponent("livro ")}${q}" target="_blank" rel="noopener">Ver lojas e preços no Google ↗</a>`
-  + LOJAS.map(([n, s, u], i) => `<div class="loja" data-loja="${n}"><a href="${u(q)}" target="_blank" rel="noopener">${n} ↗<small>${s}</small></a><div class="valor">R$<input id="valor${i}" inputmode="decimal" placeholder="0,00" aria-label="Preço em ${n}" value="${l.precos[n] ? l.precos[n].toFixed(2).replace(".", ",") : ""}"></div></div>`).join("")
+  + LOJAS.map(([n, s, u], i) => `<div class="loja" data-loja="${n}"><a href="${u(q)}" target="_blank" rel="noopener${n === "Amazon" && AMAZON_TAG ? " sponsored" : ""}">${n} ↗<small>${s}</small></a>${n === "Amazon" ? `<a class="verla" href="${u(q)}" target="_blank" rel="noopener${AMAZON_TAG ? " sponsored" : ""}">Ver preço</a>` : `<div class="valor">R$<input id="valor${i}" inputmode="decimal" placeholder="0,00" aria-label="Preço em ${n}" value="${l.precos[n] ? l.precos[n].toFixed(2).replace(".", ",") : ""}"></div>`}</div>`).join("")
+  + (AMAZON_TAG ? `<p class="declara">${AVISO}</p>` : "")
   + `<div class="acoes" style="margin-top:16px"><button class="bt" data-fecha>Pronto</button></div>`;
   marcar(); $("precos").showModal();
 }
@@ -369,7 +378,7 @@ $("gira").addEventListener("cancel", e => e.preventDefault());
 function linkLista() {
   const s = d.sorteio, pac = [1, d.nome, d.porMes, d.meses, d.inicio, d.livros.map(l => [l.titulo, l.autor, l.ref || ""]), s ? [s.porMes, s.inicio, s.ids.map(i => d.livros.findIndex(l => l.id === i))] : 0];
   const b = new TextEncoder().encode(JSON.stringify(pac));
-  return location.href.split("#")[0] + "#lista=" + btoa(String.fromCharCode(...b)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+  return location.href.split(/[?#]/)[0] + (familia ? "?familia" : "") + "#lista=" + btoa(String.fromCharCode(...b)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
 }
 async function receber() {
   const h = location.hash.match(/^#lista=(.+)/); if (!h) return;
@@ -417,6 +426,7 @@ $("nome").addEventListener("input", e => { d.nome = e.target.value; pintarAno();
 $("inicio").addEventListener("change", e => { d.inicio = e.target.value; pintar(); });
 addEventListener("hashchange", receber);
 
+$("declara").textContent = AMAZON_TAG ? AVISO : "Modo família: neste aparelho, os links da Amazon não têm código de afiliada.";
 pintar(); receber();
 }
 </script>
