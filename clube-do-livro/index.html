@@ -258,6 +258,7 @@ footer a{color:var(--cereja)}
   <div class="titulo"><h2>Livros do clube</h2><p id="listaResumo"></p></div>
   <div class="grade" id="livros"></div>
   <div class="acoes"><button class="bt" data-vai="clube">Criar clube com código</button><button class="bt leve" id="link2">Copiar link da lista</button></div>
+  <button class="fio" id="ajustaSerie" style="margin-top:14px">Ajustar livros em série</button>
 </div></section>
 
 <footer class="faixa"><div class="dentro"><span id="ondeSalva"></span> Para outra pessoa ver, mande o link da lista. Capas: Apple Books e Open Library. <a href="privacidade.html">Privacidade</a><p id="declara" class="declara"></p></div></footer>
@@ -364,7 +365,7 @@ function respeitarSeries(ids) {
   }
   return a;
 }
-function botaoSerie(l) { const p = anterior(l); return d.livros.length < 2 ? "" : `<button class="opina" data-serie="${l.id}">${p ? "Continuação de " + esc(p.titulo) : "É continuação de outro?"}</button>`; }
+function botaoSerie(l) { const p = anterior(l); return p ? `<button class="opina" data-serie="${l.id}">Sai depois de ${esc(p.titulo)}</button>` : ""; }
 
 /* ---------- desenho ---------- */
 function capa(l) {
@@ -414,7 +415,7 @@ function pintar() {
   const falta = t - n;
   $("status").textContent = d.sorteio ? "Sorteio feito!" : n === 0 ? "Adicione o primeiro livro" : falta > 0 ? `${n} de ${t} livros. ${falta === 1 ? "Falta 1" : "Faltam " + falta}.` : falta < 0 ? `${n} livros na lista, ${t} serão sorteados` : `${n} livros prontos para o sorteio`;
   $("sortear").textContent = d.sorteio ? "Sortear de novo" : "Sortear";
-  $("sortear").disabled = n < 2;
+  $("sortear").disabled = n < 2; $("ajustaSerie").hidden = n < 2;
   $("ondeSalva").textContent = eu ? "A lista fica salva na sua conta." : "A lista fica salva neste aparelho. Entre na sua conta para abrir em outro.";
   pintarAno(); salvar(); buscarMedias();
 }
@@ -512,13 +513,19 @@ $("precos").addEventListener("click", e => { if (e.target === $("precos") || e.t
 let naOrdem, listaDaOrdem;
 function abrirSerie(id, lista = d.livros) {
   listaDaOrdem = lista;
-  const l = naOrdem = lista.find(x => x.id === id), p = anterior(l, lista);
-  $("serie").innerHTML = `<h2>Ordem de “${esc(l.titulo)}”</h2><p class="dica" style="margin-top:10px">Se for continuação, o sorteio só coloca este livro depois do anterior.</p>
-  <label class="campo" for="serieAntes">Este livro vem depois de</label><select id="serieAntes"><option value="">Não é continuação</option>${lista.filter(x => x !== l && !vemDepois(x, l, lista)).map(x => `<option value="${x.id}" ${x === p ? "selected" : ""}>${esc(x.titulo)}</option>`).join("")}</select>
-  <div class="acoes" style="margin-top:18px"><button class="bt" data-fecha>Pronto</button></div>`;
-  $("serie").showModal();
+  pintarSerie(id); $("serie").showModal();
 }
+function pintarSerie(id) {
+  const lista = listaDaOrdem, l = naOrdem = lista.find(x => x.id === id), p = l && anterior(l, lista);
+  const opcoes = (livros, marcado) => livros.map(x => `<option value="${x.id}" ${x === marcado ? "selected" : ""}>${esc(x.titulo)}</option>`).join("");
+  $("serie").innerHTML = `<h2>Livros em série</h2><p class="dica" style="margin-top:10px">O site já conhece muitas séries e nunca sorteia o segundo livro antes do primeiro. Se faltou alguma, ajuste aqui.</p>
+  <label class="campo" for="serieLivro">Qual é a continuação?</label><select id="serieLivro"><option value="">Escolha o livro</option>${opcoes(lista, l)}</select>
+  ${l ? `<label class="campo" for="serieAntes" style="margin-top:16px">Que livro vem antes dela?</label><select id="serieAntes"><option value="">Nenhum, pode sair a qualquer hora</option>${opcoes(lista.filter(x => x !== l && !vemDepois(x, l, lista)), p)}</select>` : ""}
+  <div class="acoes" style="margin-top:18px"><button class="bt" data-fecha>Pronto</button></div>`;
+}
+$("ajustaSerie").addEventListener("click", () => abrirSerie(""));
 $("serie").addEventListener("change", e => {
+  if (e.target.id === "serieLivro") { pintarSerie(e.target.value); return $("serieLivro").focus(); }
   naOrdem.depoisDe = e.target.value;
   if (listaDaOrdem === d.livros) salvar(); else mexer("_ordem", {p_livro:naOrdem.n, p_depois:e.target.value ? +e.target.value.slice(1) : null});
 });
@@ -1077,7 +1084,8 @@ function pintarClube() {
   ${familia ? `<p>O convite para parentes abre a Amazon sem o código de afiliada, como a regra dela exige para parentes e amigos.</p>` : ""}</div>
   <div class="titulo"><h2>Ainda no globo</h2><p>${noVidro.length} ${noVidro.length === 1 ? "livro" : "livros"}</p></div>
   ${dona ? `<div class="busca"><label for="qg">Colocar um livro no globo</label><input id="qg" type="search" placeholder="Nome do livro ou autora" autocomplete="off"><div class="achados" id="achadosg" hidden></div></div>` : ""}
-  ${noVidro.length ? `<div class="grade mini">${noVidro.map(l => { const a = anterior(l, c.livros); return `<article class="livro"><div class="capa">${capa(l)}${dona ? `<button class="tira" data-c="tiralivro" data-n="${l.n}" aria-label="Tirar ${esc(l.titulo)} do globo">×</button>` : ""}</div><h3>${esc(l.titulo)}</h3>${dona && c.livros.length > 1 ? `<button class="opina" data-c="serie" data-n="${l.n}">${a ? "Depois de " + esc(a.titulo) : "É continuação?"}</button>` : a ? `<p class="autor">Depois de ${esc(a.titulo)}</p>` : ""}</article>`; }).join("")}</div>` : ""}
+  ${noVidro.length ? `<div class="grade mini">${noVidro.map(l => { const a = anterior(l, c.livros); return `<article class="livro"><div class="capa">${capa(l)}${dona ? `<button class="tira" data-c="tiralivro" data-n="${l.n}" aria-label="Tirar ${esc(l.titulo)} do globo">×</button>` : ""}</div><h3>${esc(l.titulo)}</h3>${!a ? "" : dona ? `<button class="opina" data-c="serie" data-n="${l.n}">Sai depois de ${esc(a.titulo)}</button>` : `<p class="autor">Sai depois de ${esc(a.titulo)}</p>`}</article>`; }).join("")}</div>` : ""}
+  ${dona && c.livros.length > 1 ? `<button class="fio" data-c="ordem" style="margin-top:18px">Ajustar livros em série</button>` : ""}
   <h2 style="margin-top:56px">Quem está no clube</h2><ul class="gente">${c.membros.map(m => `<li><b>${esc(m.nome)}</b>${m.dona ? "<span>criou o clube</span>" : ""}${dona && !m.dona ? `<button class="fio" data-c="tiragente" data-u="${esc(m.id)}" data-nome="${esc(m.nome)}">Tirar</button>` : ""}</li>`).join("")}</ul>
   ${dona ? `<details class="ajusta"><summary>Ajustes do clube</summary><form data-cf="mudar"><label class="campo">Nome<input name="nome" required minlength="2" maxlength="50" value="${esc(c.nome)}"></label>
   <label class="campo">Livros por mês<input name="por_mes" type="number" min="1" max="10" required value="${c.por_mes}"></label><label class="campo">Quantos meses<input name="meses" type="number" min="1" max="24" required value="${c.meses}"></label>
@@ -1140,7 +1148,7 @@ document.addEventListener("click", e => {
     descobrir, sortear: () => { b.disabled = true; sortearNoClube().finally(() => b.disabled = false); },
     zap: () => open("https://wa.me/?text=" + encodeURIComponent(`📚 Entra no nosso clube do livro, ${clube.nome}!\n\n${convite()}\n\nSe pedir o código: *${clube.codigo}*`), "_blank", "noopener"),
     copiar: () => copiar(convite(), "Convite copiado"), familia: () => copiar(convite(true), "Convite para parentes copiado"),
-    serie: () => abrirSerie("c" + b.dataset.n, clube.livros),
+    serie: () => abrirSerie("c" + b.dataset.n, clube.livros), ordem: () => abrirSerie("", clube.livros),
     tiralivro: () => { const l = clube.livros.find(x => x.n === +b.dataset.n); if (confirm(`Tirar “${l.titulo}” do globo?`)) mexer("_livro_tirar", {p_livro:l.n}); },
     tiragente: () => { if (confirm(`Tirar ${b.dataset.nome} do clube? Com o código, a pessoa consegue entrar de novo. Para impedir, troque o código.`)) mexer("_tirar", {p_user:b.dataset.u}); },
     desfazer: () => { if (confirm(`Desfazer o sorteio de ${mesDoClube(t - 1)}? ${clube.por_mes > 1 ? "Os livros voltam" : "O livro volta"} para o globo, para o clube todo.`)) mexer("_desfazer", {}, "Sorteio desfeito"); },
