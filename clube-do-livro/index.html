@@ -38,12 +38,12 @@ button{cursor:pointer;border:0}
 .busca label{display:block;font-weight:700;margin-bottom:6px}
 .busca input{width:100%;height:58px;border:0;border-radius:14px;background:#fff;color:var(--tinta);padding:0 18px;font-size:18px}
 .busca input::placeholder{color:#8d6a75}
-#achados{position:absolute;z-index:20;left:0;right:0;top:100%;margin-top:8px;background:#fff;color:var(--tinta);border-radius:14px;box-shadow:0 18px 40px #3d041688;overflow:auto;max-height:420px}
-#achados button{display:flex;gap:12px;align-items:center;width:100%;text-align:left;background:none;padding:10px 14px;min-height:64px}
-#achados button:hover,#achados button:focus-visible{background:var(--claro);outline-offset:-3px}
-#achados img,#achados .semcapa{width:38px;height:56px;object-fit:cover;border-radius:3px;flex:none;background:var(--rosa)}
-#achados small{display:block;color:var(--suave);font-size:14px}
-#achados p{margin:0;padding:14px;font-size:15px;color:var(--suave)}
+.achados{position:absolute;z-index:20;left:0;right:0;top:100%;margin-top:8px;background:#fff;color:var(--tinta);border-radius:14px;box-shadow:0 18px 40px #3d041688;overflow:auto;max-height:420px}
+.achados button{display:flex;gap:12px;align-items:center;width:100%;text-align:left;background:none;padding:10px 14px;min-height:64px}
+.achados button:hover,.achados button:focus-visible{background:var(--claro);outline-offset:-3px}
+.achados img,.achados .semcapa{width:38px;height:56px;object-fit:cover;border-radius:3px;flex:none;background:var(--rosa)}
+.achados small{display:block;color:var(--suave);font-size:14px}
+.achados p{margin:0;padding:14px;font-size:15px;color:var(--suave)}
 
 .ajustes{background:var(--rosa);padding-block:22px}
 .ajustes .dentro{display:flex;flex-wrap:wrap;gap:16px 28px;align-items:end}
@@ -125,9 +125,53 @@ dialog::backdrop{background:#2c0a15b8}
 #gira .miolo{animation:roda .8s linear infinite;transform-origin:210px 180px}
 @keyframes roda{to{transform:rotate(360deg)}}
 #aviso{position:fixed;z-index:40;left:50%;bottom:96px;transform:translateX(-50%);background:#fff;color:var(--tinta);border:2px solid var(--tinta);border-radius:12px;padding:10px 18px;font-weight:600;width:max-content;max-width:calc(100vw - 32px)}
+.linha{display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px}
+.menu{display:flex;flex-wrap:wrap;gap:4px;margin-left:auto}
+.menu button{min-height:44px;padding:6px 14px;border-radius:999px;background:none;color:#fff;font-weight:700;max-width:170px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.menu button:hover,.menu [aria-current]{background:var(--vinho)}
+body:not(.com) .so-com,.com .so-sorteio{display:none!important}
+.com{padding-bottom:0}
+.entrada{margin-top:22px;padding-bottom:8px}
+.entrada p{margin:12px 0 20px;font-size:18px;color:#ffe3ea;max-width:52ch}
+.entrada h1{max-width:18ch}
+.cartao{display:flex;flex-direction:column;width:100%;padding:0;background:none;text-align:left}
+.cartao b{margin-top:12px;line-height:1.25;overflow-wrap:anywhere}
+.cartao small{font-size:14px;color:var(--suave)}
+.cartao:hover b{text-decoration:underline}
+.media{color:var(--cereja);font-weight:700}
+.comunidade h2{margin-bottom:18px}
+.comunidade .titulo h2{margin:0}
+.comunidade .titulo select{height:46px;border:2px solid #eab8c5;border-radius:10px;background:#fff;padding:0 12px;max-width:100%}
+.posts{max-width:760px;margin-top:20px}
+.post{padding:20px 0;border-top:1px solid #f3d5dc}
+.post .quem{display:flex;flex-wrap:wrap;gap:2px 10px;align-items:baseline}
+.post .quem span{color:var(--suave);font-size:14px}
+.post .quem .fixas{color:var(--cereja);font-size:18px;letter-spacing:1px}
+.post .texto{white-space:pre-line;overflow-wrap:anywhere;margin-top:6px;max-width:68ch}
+.post .pe{display:flex;flex-wrap:wrap;gap:0 18px}
+.fio{min-height:44px;padding:4px 0;background:none;font-size:14px;font-weight:600;text-decoration:underline;color:var(--cereja)}
+.respostas{background:var(--claro);border-radius:12px;padding:4px 16px;margin-top:6px}
+.respostas .post{padding:12px 0}.respostas .post:first-child{border-top:0}
+.comenta{display:grid;gap:10px;margin-top:10px;justify-items:start}
+.comenta textarea{width:100%;min-height:84px;border:2px solid #eab8c5;border-radius:12px;padding:12px;font:16px/1.5 Figtree,system-ui,sans-serif;resize:vertical}
+.fichona{display:grid;grid-template-columns:minmax(120px,210px) minmax(0,1fr);gap:clamp(18px,4vw,44px);align-items:start;margin:8px 0 36px}
+.fichona h2{margin:0 0 4px}
+.fichona .estrelas button{font-size:34px;max-width:48px;height:50px}
+.fichona .acoes{margin-top:16px}
+#conta-caixa{width:min(440px,calc(100vw - 24px));border-radius:18px;padding:24px 22px;max-height:92vh;overflow:auto}
+#conta-caixa form{display:grid;gap:14px;margin-top:14px}
+#conta-caixa .campo input{width:100%;border:2px solid #eab8c5;height:50px}
+#conta-caixa .erro{color:#a3123a;font-weight:600;min-height:24px}
+#conta-caixa .fio{justify-self:start}
+.caixa{display:flex;gap:10px;align-items:center;min-height:44px;font-size:15px}
+#opiniao .caixa{font-weight:400;margin:0;display:flex}
+.caixa input{width:22px;height:22px;flex:none;accent-color:var(--cereja)}
+footer a{color:var(--cereja)}
 [hidden]{display:none!important}
 @media(max-width:720px){
  .heroi{grid-template-columns:minmax(0,1fr)}
+ .menu{margin-left:-14px}
+ .fichona{grid-template-columns:minmax(0,.55fr) minmax(0,1fr)}
  .topo .globo{max-height:250px}
  .grade{grid-template-columns:repeat(2,minmax(0,1fr));gap:26px 16px}
  .barra p{font-size:15px;line-height:1.25}
@@ -138,22 +182,33 @@ dialog::backdrop{background:#2c0a15b8}
 <body>
 
 <header class="faixa topo"><div class="dentro">
-  <div class="marca">Livro da Vez</div>
-  <div class="heroi">
+  <div class="linha"><div class="marca">Livro da Vez</div><nav class="menu" aria-label="Partes do site"><button data-vai="">Sorteio</button><button data-vai="comunidade">Comunidade</button><button id="botaoConta">Entrar</button></nav></div>
+  <div class="entrada so-com">
+    <h1>O que estão achando dos livros</h1>
+    <p>Leia as opiniões antes de comprar e conte o que você achou do que já leu.</p>
+    <div class="busca">
+      <label for="qc">Procurar um livro</label>
+      <input id="qc" type="search" placeholder="Nome do livro ou autora" autocomplete="off">
+      <div class="achados" id="achadosc" hidden></div>
+    </div>
+  </div>
+  <div class="heroi so-sorteio">
     <div>
       <h1>Sorteie o livro de cada mês do seu clube</h1>
       <p>Coloque os livros que vocês querem ler, compare os preços e deixe a sorte montar o calendário.</p>
       <div class="busca">
         <label for="q">Adicionar um livro</label>
         <input id="q" type="search" placeholder="Nome do livro ou autora" autocomplete="off">
-        <div id="achados" hidden></div>
+        <div class="achados" id="achados" hidden></div>
       </div>
     </div>
     <div id="globoTopo"></div>
   </div>
 </div></header>
 
-<section class="faixa ajustes" aria-label="Ajustes do clube"><div class="dentro">
+<section class="faixa comunidade so-com"><div class="dentro" id="comunidade" aria-live="polite"></div></section>
+
+<section class="faixa ajustes so-sorteio" aria-label="Ajustes do clube"><div class="dentro">
   <label class="campo">Nome do clube<input id="nome" maxlength="50" placeholder="Ex.: Clube das Irmãs"></label>
   <div class="campo">Livros por mês<div class="passo"><button data-passo="porMes,-1" aria-label="Menos livros por mês">−</button><output id="porMes"></output><button data-passo="porMes,1" aria-label="Mais livros por mês">+</button></div></div>
   <div class="campo">Durante quantos meses<div class="passo"><button data-passo="meses,-1" aria-label="Menos meses">−</button><output id="meses"></output><button data-passo="meses,1" aria-label="Mais meses">+</button></div></div>
@@ -161,7 +216,7 @@ dialog::backdrop{background:#2c0a15b8}
   <p id="conta"></p>
 </div></section>
 
-<section class="faixa" id="ano" hidden><div class="dentro">
+<section class="faixa so-sorteio" id="ano" hidden><div class="dentro">
   <div class="titulo"><h2 id="anoTitulo"></h2><p id="anoResumo"></p></div>
   <div class="grade" id="calendario"></div>
   <p id="sobras"></p>
@@ -172,19 +227,20 @@ dialog::backdrop{background:#2c0a15b8}
   </div>
 </div></section>
 
-<section class="faixa" id="lista"><div class="dentro">
+<section class="faixa so-sorteio" id="lista"><div class="dentro">
   <div class="titulo"><h2>Livros do clube</h2><p id="listaResumo"></p></div>
   <div class="grade" id="livros"></div>
   <div class="acoes"><button class="bt leve" id="link2">Copiar link da lista</button></div>
 </div></section>
 
-<footer class="faixa"><div class="dentro"><p id="declara" class="declara"></p>A lista fica salva neste aparelho. Para outra pessoa ver, mande o link da lista. Capas: Apple Books e Open Library.</div></footer>
+<footer class="faixa"><div class="dentro"><p id="declara" class="declara"></p><span id="ondeSalva"></span> Para outra pessoa ver, mande o link da lista. Capas: Apple Books e Open Library. <a href="privacidade.html">Privacidade</a></div></footer>
 
-<div class="barra"><div class="dentro"><p id="status" role="status"></p><button class="bt" id="sortear">Sortear</button></div></div>
+<div class="barra so-sorteio"><div class="dentro"><p id="status" role="status"></p><button class="bt" id="sortear">Sortear</button></div></div>
 
 <dialog id="precos" aria-label="Preços do livro"></dialog>
 <dialog id="serie" aria-label="Ordem da série"></dialog>
 <dialog id="opiniao" aria-label="Sua opinião sobre o livro"></dialog>
+<dialog id="conta-caixa" aria-label="Sua conta"></dialog>
 <dialog id="gira" aria-label="Sorteando"><div id="globoGira"></div><h2>Misturando os livros…</h2></dialog>
 <div id="aviso" role="status" hidden></div>
 
@@ -215,12 +271,15 @@ const LOJAS = [
 const agora = new Date();
 const mesAtual = agora.getFullYear() + "-" + String(agora.getMonth() + 1).padStart(2, "0");
 const vazio = () => ({nome:"", porMes:1, meses:12, inicio:mesAtual, livros:[], sorteio:null});
-let d = vazio();
+let d = vazio(), eu = null, sb = null, enviado = "", tempoEnvio, minhas = new Map(), medias = new Map();
+const soltos = new Map();  // livros abertos pela comunidade que não estão na lista da pessoa
+const guardar = (k, v) => { try { v === null ? localStorage.removeItem("livro-da-vez-" + k) : localStorage.setItem("livro-da-vez-" + k, v); } catch {} };
+const guardado = k => { try { return localStorage.getItem("livro-da-vez-" + k); } catch { return null; } };
 try { d = {...vazio(), ...JSON.parse(localStorage.getItem("livro-da-vez") || "{}")}; } catch {}
-const salvar = () => { try { localStorage.setItem("livro-da-vez", JSON.stringify(d)); } catch {} };
+const salvar = () => { const j = JSON.stringify(d); try { localStorage.setItem("livro-da-vez", j); } catch {} if (eu && j !== enviado) { guardar("sujo", "1"); clearTimeout(tempoEnvio); tempoEnvio = setTimeout(enviarLista, 1500); } };
 const novoId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
 const total = () => d.porMes * d.meses;
-const livro = id => d.livros.find(l => l.id === id);
+const livro = id => d.livros.find(l => l.id === id) || soltos.get(id);
 const nomeMes = (inicio, i) => {
   const [a, m] = inicio.split("-").map(Number), dt = new Date(a, m - 1 + i, 1);
   return [dt.toLocaleDateString("pt-BR", {month:"long"}), dt.getFullYear()];
@@ -305,7 +364,7 @@ function botaoPreco(l) {
   const m = melhor(l);
   return `<button class="preco ${m ? "tem" : ""}" data-preco="${l.id}">${m ? reais(m[1]) + " · " + esc(m[0]) : "Ver preços"}</button>`;
 }
-const fichaLivro = l => `<h3>${esc(l.titulo)}</h3><p class="autor">${esc(l.autor)}</p>${botaoPreco(l)}<label class="lido"><input type="checkbox" data-comprado="${l.id}" ${l.comprado ? "checked" : ""}> Já comprei</label><div data-avalia="${l.id}">${avaliacao(l)}</div>`;
+const fichaLivro = l => `<h3>${esc(l.titulo)}</h3><p class="autor">${esc(l.autor)}</p>${botaoMedia(l)}${botaoPreco(l)}<label class="lido"><input type="checkbox" data-comprado="${l.id}" ${l.comprado ? "checked" : ""}> Já comprei</label><div data-avalia="${l.id}">${avaliacao(l)}</div>`;
 const estrelas = l => `<div class="estrelas" role="group" aria-label="Sua nota para ${esc(l.titulo)}">${[1,2,3,4,5].map(n => `<button data-nota="${l.id},${n}" aria-pressed="${n === l.nota}" aria-label="${n} ${n === 1 ? "estrela" : "estrelas"}">${n <= (l.nota || 0) ? "★" : "☆"}</button>`).join("")}</div>`;
 const avaliacao = l => estrelas(l) + `<button class="opina ${l.opiniao ? "tem" : ""}" data-opina="${l.id}" aria-label="${l.opiniao ? "Editar" : "Escrever"} opinião sobre ${esc(l.titulo)}">${l.opiniao ? "“" + esc(l.opiniao) + "”" : "Escrever opinião"}</button>`;
 
@@ -329,7 +388,8 @@ function pintar() {
   $("status").textContent = d.sorteio ? "Sorteio feito!" : n === 0 ? "Adicione o primeiro livro" : falta > 0 ? `${n} de ${t} livros. ${falta === 1 ? "Falta 1" : "Faltam " + falta}.` : falta < 0 ? `${n} livros na lista, ${t} serão sorteados` : `${n} livros prontos para o sorteio`;
   $("sortear").textContent = d.sorteio ? "Sortear de novo" : "Sortear";
   $("sortear").disabled = n < 2;
-  pintarAno(); salvar();
+  $("ondeSalva").textContent = eu ? "A lista fica salva na sua conta." : "A lista fica salva neste aparelho. Entre na sua conta para abrir em outro.";
+  pintarAno(); salvar(); buscarMedias();
 }
 function pintarAno() {
   const s = d.sorteio; $("ano").hidden = !s; if (!s) return;
@@ -365,33 +425,36 @@ async function procurar(q) {
   saida.sort((a, b) => nota(a) - nota(b));
   return {saida: saida.slice(0, 8), caiu: falhas === 2};
 }
-let vez = 0, espera, achados = [];
-$("q").addEventListener("input", () => {
-  clearTimeout(espera); const q = $("q").value.trim(), eu = ++vez;
-  if (q.length < 3) { $("achados").hidden = true; return; }
-  achados = []; $("achados").innerHTML = "<p>Procurando…</p>"; $("achados").hidden = false;
-  espera = setTimeout(async () => {
-    const r = await procurar(q); if (eu !== vez) return;
-    achados = r.saida;
-    $("achados").innerHTML = (r.caiu ? "<p>A busca de capas não respondeu. Você pode adicionar só pelo nome.</p>" : "")
-      + achados.map((l, i) => `<button data-achado="${i}"><img src="${esc(l.capa)}" alt=""><span><b>${esc(l.titulo)}</b><small>${esc(l.autor)}</small></span></button>`).join("")
-      + `<button data-achado="manual"><span class="semcapa"></span><span><b>Adicionar “${esc(q)}” sem capa</b><small>Se o livro não apareceu acima</small></span></button>`;
-  }, 500);
-});
-$("q").addEventListener("keydown", e => {
-  if (e.key === "Escape") $("achados").hidden = true;
-  if (e.key === "ArrowDown") { e.preventDefault(); $("achados").querySelector("button")?.focus(); }
-  if (e.key === "Enter") $("achados").querySelector("button")?.click();
-});
-$("achados").addEventListener("keydown", e => {
-  const alvo = e.key === "ArrowDown" ? document.activeElement.nextElementSibling : e.key === "ArrowUp" ? document.activeElement.previousElementSibling || $("q") : null;
-  if (alvo) { e.preventDefault(); alvo.focus(); }
-  if (e.key === "Escape") { $("achados").hidden = true; $("q").focus(); }
-});
-function adicionar(l) {
+const fecharBuscas = () => document.querySelectorAll(".achados").forEach(x => x.hidden = true);
+function ligarBusca(campo, caixa, escolher, semCapa) {
+  let vez = 0, espera;
+  const pegou = l => { vez++; clearTimeout(espera); campo.value = ""; caixa.hidden = true; escolher(l); };
+  campo.addEventListener("input", () => {
+    clearTimeout(espera); const q = campo.value.trim(), minha = ++vez;
+    if (q.length < 3) { caixa.hidden = true; return; }
+    caixa.innerHTML = "<p>Procurando…</p>"; caixa.hidden = false;
+    espera = setTimeout(async () => {
+      const r = await procurar(q); if (minha !== vez) return;
+      caixa.innerHTML = (r.caiu ? `<p>A busca de livros não respondeu. ${semCapa ? "Você pode adicionar só pelo nome." : "Tente de novo daqui a pouco."}</p>` : r.saida.length || semCapa ? "" : "<p>Não achei esse livro. Confira o nome.</p>")
+        + r.saida.map((l, i) => `<button data-i="${i}"><img src="${esc(l.capa)}" alt=""><span><b>${esc(l.titulo)}</b><small>${esc(l.autor)}</small></span></button>`).join("")
+        + (semCapa ? `<button data-i="-1"><span class="semcapa"></span><span><b>Adicionar “${esc(q)}” sem capa</b><small>Se o livro não apareceu acima</small></span></button>` : "");
+      caixa.onclick = e => { const b = e.target.closest("button"); if (b) pegou(r.saida[b.dataset.i] || {titulo:q.slice(0, 200), autor:"", capa:"", ref:"", ebook:null}); };
+    }, 500);
+  });
+  campo.addEventListener("keydown", e => {
+    if (e.key === "Escape") caixa.hidden = true;
+    if (e.key === "ArrowDown") { e.preventDefault(); caixa.querySelector("button")?.focus(); }
+    if (e.key === "Enter") caixa.querySelector("button")?.click();
+  });
+  caixa.addEventListener("keydown", e => {
+    const alvo = e.key === "ArrowDown" ? document.activeElement.nextElementSibling : e.key === "ArrowUp" ? document.activeElement.previousElementSibling || campo : null;
+    if (alvo) { e.preventDefault(); alvo.focus(); }
+    if (e.key === "Escape") { caixa.hidden = true; campo.focus(); }
+  });
+}function adicionar(l) {
   if (d.livros.some(x => semAcento(x.titulo) === semAcento(l.titulo) && semAcento(x.autor) === semAcento(l.autor))) return avisar("Esse livro já está na lista");
-  d.livros.push({id:novoId(), precos:{}, lido:false, ...l});
-  vez++; $("q").value = ""; $("achados").hidden = true; $("q").focus({preventScroll:true});
+  const novo = {id:novoId(), precos:{}, lido:false, ...l}; usarMinha(novo);
+  d.livros.push(novo); $("q").focus({preventScroll:true});
   pintar(); avisar(`“${l.titulo}” entrou na lista`);
 }
 
@@ -435,7 +498,8 @@ $("serie").addEventListener("close", () => {
 $("serie").addEventListener("click", e => { if (e.target === $("serie") || e.target.closest("[data-fecha]")) $("serie").close(); });
 
 /* ---------- estrelas e opinião ---------- */
-let opinando;
+let opinando, opiniaoAntes;
+const retrato = l => JSON.stringify([l.nota || 0, (l.opiniao || "").trim(), !!l.spoiler, l.publica]);
 function atualizarAvaliacao(l) {
   document.querySelectorAll(`[data-avalia="${l.id}"]`).forEach(x => x.innerHTML = avaliacao(l));
   if ($("opiniao").open) $("opiniaoNota").innerHTML = estrelas(l);
@@ -443,19 +507,30 @@ function atualizarAvaliacao(l) {
 }
 function darNota(botao) {
   const [id, n] = botao.dataset.nota.split(","), l = livro(id), onde = botao.closest("[data-avalia],#opiniaoNota");
+  if (soltos.has(id) && !eu) return abrirConta("criar", "Crie sua conta para dar nota e comentar.");
   l.nota = l.nota === +n ? 0 : +n;  // tocar de novo na mesma estrela tira a nota
   atualizarAvaliacao(l);
+  if (!$("opiniao").open) mudou(l);  // com a janela aberta, publica ao fechar
   onde.querySelector(`[data-nota="${id},${n}"]`)?.focus({preventScroll:true});
 }
 function abrirOpiniao(id) {
-  const l = opinando = livro(id); if (!l) return;
+  const l = livro(id); if (!l) return;
+  if (soltos.has(id) && !eu) return abrirConta("criar", "Crie sua conta para dar nota e comentar.");
+  opinando = l; opiniaoAntes = retrato(l);
   $("opiniao").innerHTML = `<div class="cab"><div class="capa">${capa(l)}</div><div><h2>${esc(l.titulo)}</h2><p class="autor">${esc(l.autor)}</p></div></div><div id="opiniaoNota">${estrelas(l)}</div>
   <label for="opiniaoTexto">O que você achou?</label><textarea id="opiniaoTexto" maxlength="2000" placeholder="Personagem preferido, final, se indicaria para alguém…">${esc(l.opiniao)}</textarea>
+  <label class="caixa"><input type="checkbox" id="opSpoiler" ${l.spoiler ? "checked" : ""}> Conta partes da história (spoiler)</label>
+  ${eu ? `<label class="caixa"><input type="checkbox" id="opPublica" ${l.publica === false ? "" : "checked"}> Mostrar na comunidade com o nome ${esc(eu.nome)}</label>` : `<p class="dica">Por enquanto fica só neste aparelho. Entre na sua conta para mostrar na comunidade.</p>`}
   <div class="acoes" style="margin-top:12px"><button class="bt" data-fecha>Pronto</button></div>`;
   $("opiniao").showModal();
 }
-$("opiniao").addEventListener("input", e => { opinando.opiniao = e.target.value; salvar(); });
-$("opiniao").addEventListener("close", () => { opinando.opiniao = (opinando.opiniao || "").trim(); atualizarAvaliacao(opinando); });
+$("opiniao").addEventListener("input", e => {
+  if (e.target.id === "opiniaoTexto") opinando.opiniao = e.target.value;
+  if (e.target.id === "opSpoiler") opinando.spoiler = e.target.checked;
+  if (e.target.id === "opPublica") opinando.publica = e.target.checked;
+  salvar();
+});
+$("opiniao").addEventListener("close", () => { opinando.opiniao = (opinando.opiniao || "").trim(); atualizarAvaliacao(opinando); if (retrato(opinando) !== opiniaoAntes) mudou(opinando); });
 $("opiniao").addEventListener("click", e => { if (e.target === $("opiniao") || e.target.closest("[data-fecha]")) $("opiniao").close(); });
 
 /* ---------- sorteio ---------- */
@@ -495,7 +570,7 @@ async function receber() {
     // Quem já tinha algum desses livros não perde o que anotou nele.
     p[5].forEach((x, i) => { if (x.length > 3 && livros[i]) livros[i].depoisDe = livros[x[3]]?.id || ""; });
     const chave = l => semAcento(l.titulo + "|" + l.autor);
-    livros.forEach(n => { const v = d.livros.find(x => chave(x) === chave(n)); if (v) Object.assign(n, {nota:v.nota, opiniao:v.opiniao, comprado:v.comprado, lido:v.lido, precos:v.precos || {}}); });
+    livros.forEach(n => { const v = d.livros.find(x => chave(x) === chave(n)); if (v) Object.assign(n, {nota:v.nota, opiniao:v.opiniao, spoiler:v.spoiler, publica:v.publica, pend:v.pend, comprado:v.comprado, lido:v.lido, precos:v.precos || {}}); });
     d = {nome:String(p[1]).slice(0, 50), porMes:lim(p[2], 1, 10), meses:lim(p[3], 1, 24), inicio:mes(p[4]), livros, sorteio: p[6] ? {porMes:lim(p[6][0], 1, 10), inicio:mes(p[6][1]), ids:p[6][2].map(i => livros[i]?.id || "x")} : null};
     pintar();
     const ids = livros.filter(l => l.ref[0] === "a").map(l => l.ref.slice(1));
@@ -521,15 +596,14 @@ $("desfaz").addEventListener("click", () => { if (confirm("Apagar o resultado do
 /* ---------- cliques e ajustes ---------- */
 document.addEventListener("click", e => {
   const b = e.target.closest("button");
-  if (!e.target.closest(".busca")) $("achados").hidden = true;
+  if (!e.target.closest(".busca")) fecharBuscas();
   if (!b) return;
-  const {achado, tira, preco, passo, nota, opina, serie} = b.dataset;
+  const {tira, preco, passo, nota, opina, serie} = b.dataset;
   if (serie) abrirSerie(serie);
   if (nota) darNota(b);
   if (opina) abrirOpiniao(opina);
-  if (achado) adicionar(achado === "manual" ? {titulo:$("q").value.trim(), autor:"", capa:"", ref:"", ebook:null} : achados[achado]);
   if (preco) abrirPrecos(preco);
-  if (tira) { const l = livro(tira); if (confirm(`Tirar “${l.titulo}” da lista?${l.nota || l.opiniao ? " Sua nota e sua opinião também serão apagadas." : ""}`)) { d.livros = d.livros.filter(x => x !== l); pintar(); } }
+  if (tira) { const l = livro(tira); if (confirm(`Tirar “${l.titulo}” da lista?${!l.nota && !l.opiniao ? "" : minhas.has(chaveLivro(l)) ? " Sua avaliação continua na comunidade." : " Sua nota e sua opinião também serão apagadas."}`)) { d.livros = d.livros.filter(x => x !== l); pintar(); } }
   if (passo) { const [k, v] = passo.split(","); d[k] = Math.min(k === "meses" ? 24 : 10, Math.max(1, d[k] + +v)); pintar(); }
 });
 document.addEventListener("change", e => {
@@ -539,10 +613,355 @@ document.addEventListener("change", e => {
 });
 $("nome").addEventListener("input", e => { d.nome = e.target.value; pintarAno(); salvar(); });
 $("inicio").addEventListener("change", e => { d.inicio = e.target.value; pintar(); });
-addEventListener("hashchange", receber);
+ligarBusca($("q"), $("achados"), adicionar, true);
+ligarBusca($("qc"), $("achadosc"), l => irPara(soltar(l)), false);
+addEventListener("hashchange", () => { receber(); rota(); });
+
+/* ---------- banco: contas e comunidade ---------- */
+const BANCO_URL = "https://ldaawkfcytdcnzfjcmky.supabase.co";
+const BANCO_CHAVE = "sb_publishable_xAE3TdGnN-HXUEDguATAxQ_msiDFeLF";  // chave pública: quem protege os dados são as regras do banco
+let bancoPronto, bancoFalhou = false;
+const esperaBanco = new Promise(ok => bancoPronto = ok);
+function ligarBanco() {
+  const s = document.createElement("script");
+  s.src = "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2";
+  s.onerror = () => { bancoFalhou = true; bancoPronto(); };
+  s.onload = () => {
+    const venceu = /error_code=otp_expired/.test(location.hash);
+    sb = supabase.createClient(BANCO_URL, BANCO_CHAVE, {auth:{storageKey:"livro-da-vez-conta"}});
+    // as chamadas ao banco saem do aviso com setTimeout: dentro dele elas travam a biblioteca
+    sb.auth.onAuthStateChange((ev, sessao) => setTimeout(() => {
+      if (ev === "PASSWORD_RECOVERY") abrirConta("nova");
+      if (sessao?.user) entrou(sessao.user); else if (ev === "SIGNED_OUT" && eu) saiu();
+    }));
+    if (venceu) { history.replaceState(null, "", location.pathname + location.search); avisar("Esse link venceu. Peça outro em “Esqueci a senha”."); }
+    bancoPronto(); buscarMedias();
+  };
+  document.head.append(s);
+}
+
+// o mesmo livro em edições diferentes cai na mesma página: título e autora sem acento.
+// O volume só entra quando é ele que separa um livro do outro, como em "Heartstopper (vol. 2)".
+function chaveLivro(l) {
+  const v = l.titulo.match(/[(:]\s*(?:vol(?:ume)?\.?|livro|parte|#)\s*(\d{1,2})\b/i), t = limpo(l.titulo) || semAcento(l.titulo).trim();
+  return ((v && !t.includes(v[1]) ? t + " " + v[1] : t) + "|" + primeiroAutor(l)).slice(0, 300);
+}
+const acharLivro = chave => d.livros.find(l => chaveLivro(l) === chave) || [...soltos.values()].find(l => l.chave === chave);
+function usarMinha(l) { const m = minhas.get(chaveLivro(l)); if (m) Object.assign(l, {nota:m.nota || 0, opiniao:m.texto || "", spoiler:m.spoiler, publica:true, pend:false}); return !!m; }
+function soltar(l) {
+  const chave = l.livro || chaveLivro(l), ja = acharLivro(chave);
+  if (ja) { if (!ja.capa && l.capa) ja.capa = l.capa; return ja; }
+  const novo = {id:"s" + novoId(), titulo:l.titulo, autor:l.autor || "", ref:l.ref || "", capa:l.capa || "", ebook:l.ebook || null, precos:{}, chave};
+  soltos.set(novo.id, novo); usarMinha(novo); return novo;
+}
+async function buscarCapas(livros) {
+  livros.forEach(l => { if (!l.capa && /^o\d+$/.test(l.ref)) l.capa = `https://covers.openlibrary.org/b/id/${l.ref.slice(1)}-L.jpg`; });
+  const faltam = livros.filter(l => !l.capa && /^a\d+$/.test(l.ref));
+  if (!faltam.length) return;
+  try {
+    const r = (await pegar(`https://itunes.apple.com/lookup?id=${[...new Set(faltam.map(l => l.ref.slice(1)))].join(",")}&country=br`)).results;
+    r.forEach(x => faltam.forEach(l => { if (l.ref === "a" + x.trackId) Object.assign(l, {capa:daApple(x).capa, ebook:daApple(x).ebook}); }));
+  } catch {}
+}
+
+/* médias da comunidade embaixo de cada livro da lista */
+const umaCasa = n => Number(n).toLocaleString("pt-BR", {maximumFractionDigits:1});
+const quantos = (n, um, varios) => `${n} ${n === 1 ? um : varios}`;
+const textoMedia = m => m?.notas ? `★ ${umaCasa(m.media)} · ${quantos(m.notas, "nota", "notas")}` : m?.opinioes ? quantos(m.opinioes, "opinião", "opiniões") : "";
+function botaoMedia(l) { return `<button class="opina" data-ver="${l.id}">${textoMedia(medias.get(chaveLivro(l))) || "Ver opiniões"}</button>`; }
+async function buscarMedias(de) {
+  if (!sb) return;
+  const chaves = de || [...new Set(d.livros.map(chaveLivro))].filter(c => !medias.has(c));
+  if (!chaves.length) return;
+  chaves.forEach(c => { if (!medias.has(c)) medias.set(c, null); });
+  const {data, error} = await sb.from("livro_notas").select("*").in("livro", chaves);
+  if (error) return;
+  chaves.forEach(c => medias.set(c, data.find(x => x.livro === c) || null));
+  document.querySelectorAll("[data-ver]").forEach(b => { const l = livro(b.dataset.ver); if (l && b.classList.contains("opina")) b.textContent = textoMedia(medias.get(chaveLivro(l))) || "Ver opiniões"; });
+}
+
+/* ---------- publicar a nota e a opinião ---------- */
+const espPublica = new Map(); let avisouSemConta = false;
+function mudou(l) {
+  l.pend = true;
+  if (!eu) { salvar(); if ((l.nota || l.opiniao) && !avisouSemConta) { avisouSemConta = true; avisar("Salvo neste aparelho. Entre na sua conta para mostrar na comunidade."); } return; }
+  if (l.publica === undefined) l.publica = true;
+  salvar(); clearTimeout(espPublica.get(l)); espPublica.set(l, setTimeout(() => publicar(l), 600));
+}
+async function publicar(l) {
+  if (!eu) return;
+  const chave = chaveLivro(l), tem = l.publica !== false && (l.nota || l.opiniao), antes = retrato(l);
+  const t = sb.from("livro_avaliacoes");
+  const {data, error} = tem
+    ? await t.upsert({livro:chave, titulo:l.titulo.slice(0, 200), autor:l.autor.slice(0, 200), ref:/^[ao]\d{1,15}$/.test(l.ref || "") ? l.ref : "", nota:l.nota || null, texto:l.opiniao || null, spoiler:!!l.spoiler}, {onConflict:"user_id,livro"}).select().single()
+    : await t.delete().eq("user_id", eu.id).eq("livro", chave);
+  if (error) return avisar(traduzir(error, "Não consegui publicar agora. Ficou salvo e eu tento de novo quando você abrir o site."));
+  tem ? minhas.set(chave, data) : minhas.delete(chave);
+  if (retrato(l) === antes) l.pend = false;
+  salvar(); await buscarMedias([chave]);
+  if (chaveNaTela() === chave) verLivro(chave, true); else if (location.hash === "#comunidade") verComunidade(true);
+}
+
+/* ---------- conta ---------- */
+function traduzir(e, padrao) {
+  const t = e?.message || "";
+  if (/invalid login/i.test(t)) return "E-mail ou senha não conferem.";
+  if (/not confirmed/i.test(t)) return "Falta confirmar o e-mail. Abra a mensagem que enviamos e toque no link.";
+  if (/already (been )?registered|already exists/i.test(t)) return "Esse e-mail já tem conta. Use “Já tenho conta”.";
+  if (/different from the old/i.test(t)) return "Escolha uma senha diferente da anterior.";
+  if (/password/i.test(t)) return "Essa senha não foi aceita. Tente uma mais longa, com letras e números.";
+  if (/email.*invalid|validate email/i.test(t)) return "Confira se o e-mail está certo.";
+  if (/rate limit|too many|security purposes/i.test(t)) return "Muitas tentativas seguidas. Espere alguns minutos e tente de novo.";
+  if (/muitas publicacoes/i.test(t)) return "Você publicou bastante em pouco tempo. Espere um pouco e tente de novo.";
+  if (/fetch|network/i.test(t)) return "Sem conexão agora. Confira a internet e tente de novo.";
+  return padrao || "Não deu certo agora. Tente de novo.";
+}
+let modoConta;
+function abrirConta(modo, motivo = "") {
+  if (bancoFalhou || !sb) return avisar("As contas não carregaram. Confira a internet e abra o site de novo.");
+  modoConta = modo;
+  const campo = (id, nome, extra) => `<label class="campo">${nome}<input id="${id}" required ${extra}></label>`;
+  const senha = (nome, auto) => campo("cSenha", nome, `type="password" minlength="8" autocomplete="${auto}"`);
+  const email = campo("cEmail", "E-mail", `type="email" autocomplete="email" maxlength="200"`), erro = `<p class="erro" id="cErro" role="alert"></p>`;
+  const nome = v => campo("cNome", "Nome que aparece na comunidade", `maxlength="40" minlength="2" autocomplete="nickname" value="${esc(v)}"`);
+  const botao = t => `<button class="bt" id="cIr">${t}</button>`, troca = (m, t) => `<button type="button" class="fio" data-modo="${m}">${t}</button>`;
+  const telas = {
+    criar: ["Criar conta", motivo || "Sua lista, o sorteio e as compras ficam salvos, e você participa da comunidade.", nome("") + email + senha("Crie uma senha (8 ou mais caracteres)", "new-password") + `<p class="dica" style="margin:0">Seu e-mail não aparece para ninguém na comunidade. Ao criar a conta, você concorda com a <a href="privacidade.html" target="_blank">página de privacidade</a>.</p>` + erro + botao("Criar conta") + troca("entrar", "Já tenho conta")],
+    entrar: ["Entrar", motivo, email + senha("Senha", "current-password").replace('minlength="8"', "") + erro + botao("Entrar") + troca("esqueci", "Esqueci a senha") + troca("criar", "Criar conta")],
+    esqueci: ["Esqueci a senha", "Escreva o e-mail da sua conta. Você recebe um link para criar outra senha.", email + erro + botao("Mandar o link") + troca("entrar", "Voltar")],
+    nova: ["Nova senha", "Escolha a senha nova da sua conta.", senha("Senha nova (8 ou mais caracteres)", "new-password") + erro + botao("Salvar senha")],
+    perfil: ["Sua conta", eu?.email, nome(eu?.nome || "") + erro + botao("Salvar nome") + `<button type="button" class="bt leve" id="cSair">Sair da conta</button><button type="button" class="fio" id="cApagar">Apagar minha conta</button>`],
+  };
+  const [titulo, texto, corpo] = telas[modo];
+  $("conta-caixa").innerHTML = `<h2>${titulo}</h2>${texto ? `<p class="dica" style="margin:10px 0 0;overflow-wrap:anywhere">${esc(texto)}</p>` : ""}<form>${corpo}<button type="button" class="fio" data-fecha>Fechar</button></form>`;
+  if (!$("conta-caixa").open) $("conta-caixa").showModal();
+}
+$("botaoConta").addEventListener("click", () => abrirConta(eu ? "perfil" : "entrar"));
+$("conta-caixa").addEventListener("click", e => {
+  const b = e.target.closest("button");
+  if (e.target === $("conta-caixa") || b?.hasAttribute("data-fecha")) return $("conta-caixa").close();
+  if (b?.dataset.modo) { const em = $("cEmail")?.value; abrirConta(b.dataset.modo); if (em && $("cEmail")) $("cEmail").value = em; }
+  if (b?.id === "cSair") sair();
+  if (b?.id === "cApagar") apagarConta();
+});
+$("conta-caixa").addEventListener("submit", async e => {
+  e.preventDefault();
+  const v = id => $(id)?.value.trim(), erro = t => { if ($("cErro")) $("cErro").textContent = t; }, volta = location.origin + location.pathname;
+  const nome = v("cNome"), email = v("cEmail")?.toLowerCase(), password = $("cSenha")?.value, modo = modoConta;
+  if (nome !== undefined && nome.length < 2) return erro("Escreva um nome com pelo menos 2 letras.");
+  erro(""); $("cIr").disabled = true;
+  try {
+    if (modo === "criar") {
+      const {data, error} = await sb.auth.signUp({email, password, options:{data:{nome}, emailRedirectTo:volta}});
+      if (error) return erro(traduzir(error));
+      if (data.user && !data.user.identities?.length) return erro("Esse e-mail já tem conta. Use “Já tenho conta”.");
+      if (!data.session) { $("conta-caixa").querySelector("form").innerHTML = `<p>Mandamos um link para <b>${esc(email)}</b>. Abra a mensagem e toque nele para começar a usar a conta. Se não achar, olhe o spam.</p><button type="button" class="bt" data-fecha>Entendi</button>`; return; }
+    }
+    if (modo === "entrar") { const {error} = await sb.auth.signInWithPassword({email, password}); if (error) return erro(traduzir(error)); }
+    if (modo === "esqueci") {
+      const {error} = await sb.auth.resetPasswordForEmail(email, {redirectTo:volta}); if (error) return erro(traduzir(error));
+      avisar("Se esse e-mail tiver conta, o link chega em alguns minutos.");
+    }
+    if (modo === "nova") { const {error} = await sb.auth.updateUser({password}); if (error) return erro(traduzir(error)); avisar("Senha nova salva"); }
+    if (modo === "perfil") {
+      const {error} = await sb.from("livro_perfis").update({nome}).eq("id", eu.id); if (error) return erro(traduzir(error));
+      eu.nome = nome; pintarConta(); avisar("Nome salvo"); if (document.body.classList.contains("com")) rota();
+    }
+    $("conta-caixa").close();
+  } finally { if ($("cIr")) $("cIr").disabled = false; }
+});
+function pintarConta() { $("botaoConta").textContent = eu ? eu.nome : "Entrar"; }
+
+let entrando = null;
+async function entrou(u) {
+  if (eu?.id === u.id || entrando === u.id) return;
+  entrando = u.id;
+  try {
+    let {data:p, error} = await sb.from("livro_perfis").select("id,nome").eq("id", u.id).maybeSingle();
+    if (!error && !p) {
+      const nome = String(u.user_metadata?.nome || "").trim().slice(0, 40);
+      ({data:p, error} = await sb.from("livro_perfis").insert({id:u.id, nome:nome.length > 1 ? nome : "Alguém que lê"}).select("id,nome").single());
+    }
+    if (error) return avisar("Não consegui abrir sua conta agora. Sua lista continua salva neste aparelho.");
+    const conta = {id:u.id, email:u.email, nome:p.nome};
+    const antes = saidas;
+    if (!await sincronizar(conta)) return antes === saidas && avisar("Não consegui buscar sua lista agora. Ela continua salva neste aparelho.");
+    sb.rpc("livro_visita").then(() => {});
+    pintarConta(); pintar(); rota();
+    perguntarPublicar();
+  } finally { entrando = null; }
+}
+// livros anotados antes de ter conta só vão para a comunidade se a pessoa quiser
+function perguntarPublicar() {
+  const antigas = d.livros.filter(l => l.publica === undefined && (l.nota || l.opiniao));
+  if (antigas.length) {
+    const sim = confirm(`Você já tinha ${quantos(antigas.length, "livro avaliado", "livros avaliados")} neste aparelho. Mostrar suas notas e opiniões na comunidade com o nome ${eu.nome}?\n\nEm Cancelar, elas ficam só para você.`);
+    antigas.forEach(l => { l.publica = sim; l.pend = sim; });
+    salvar();
+  }
+  d.livros.filter(l => l.pend && l.publica !== undefined).forEach(publicar);
+}
+
+/* lista, sorteio e compras na conta */
+const dialogoAberto = () => document.querySelector("dialog[open]:not(#conta-caixa)") || revelados !== Infinity;
+let saidas = 0;  // se a pessoa sair da conta no meio da busca, o resultado não vale mais
+async function sincronizar(conta) {
+  const antes = saidas;
+  const [lista, avs] = await Promise.all([
+    sb.from("livro_listas").select("dados").eq("user_id", conta.id).maybeSingle(),
+    sb.from("livro_avaliacoes").select("*").eq("user_id", conta.id).limit(1000)]);
+  if (lista.error || avs.error) return false;
+  while (dialogoAberto()) await pausa(400);
+  if (antes !== saidas) return false;
+  const remoto = Array.isArray(lista.data?.dados?.livros) ? lista.data.dados : null, dono = guardado("dono");
+  minhas = new Map(avs.data.map(a => [a.livro, a]));
+  if (dono && dono !== conta.id) d = vazio();  // a lista que estava aqui era de outra conta
+  let enviar = true;
+  if (remoto && dono === conta.id) { if (!guardado("sujo") || !d.livros.length) { /* uma lista vazia daqui nunca apaga a da conta */ d = {...vazio(), ...remoto}; enviar = false; } }
+  else if (remoto) {  // lista feita sem conta: os livros novos entram na lista da conta
+    const la = new Map(remoto.livros.map(l => [chaveLivro(l), l])), daqui = d.livros;
+    d = {...vazio(), ...remoto};
+    daqui.forEach(l => { const r = la.get(chaveLivro(l)); if (!r) d.livros.push(l); else if (!r.nota && !r.opiniao && (l.nota || l.opiniao)) Object.assign(r, {nota:l.nota, opiniao:l.opiniao, spoiler:l.spoiler, publica:undefined}); if (r && l.comprado) r.comprado = true; });
+  }
+  [...d.livros, ...soltos.values()].forEach(l => {
+    if (l.pend && l.publica !== undefined) return;
+    if (!usarMinha(l) && l.publica === true) Object.assign(l, {nota:0, opiniao:"", spoiler:false});  // apagada em outro aparelho
+  });
+  eu = conta; guardar("dono", conta.id); enviado = enviar ? "" : JSON.stringify(d); salvar();
+  return true;
+}
+async function enviarLista() {
+  if (!eu || !sb) return true;
+  const j = JSON.stringify(d); if (j === enviado) { guardar("sujo", null); return true; }
+  const {error} = await sb.from("livro_listas").upsert({user_id:eu.id, dados:JSON.parse(j), atualizado_em:new Date().toISOString()});
+  if (error) return false;
+  enviado = j; if (JSON.stringify(d) === j) guardar("sujo", null);
+  return true;
+}
+let ultimaVolta = Date.now();
+document.addEventListener("visibilitychange", async () => {
+  if (!eu) return;
+  if (document.hidden) return void enviarLista();
+  if (Date.now() - ultimaVolta < 60000 || dialogoAberto()) return;
+  const conta = eu; ultimaVolta = Date.now(); if (await enviarLista() && eu === conta && await sincronizar(conta)) pintar();
+});
+function saiu() { saidas++; clearTimeout(tempoEnvio); ["dono", "sujo"].forEach(k => guardar(k, null)); eu = null; enviado = ""; minhas = new Map(); soltos.clear(); d = vazio(); pintarConta(); pintar(); rota(); }
+async function sair() {
+  if (!await enviarLista()) return $("cErro").textContent = "Sem conexão para salvar a última mudança. Tente de novo antes de sair.";
+  $("conta-caixa").close(); await sb.auth.signOut({scope:"local"}); if (eu) saiu(); avisar("Você saiu da conta");
+}
+async function apagarConta() {
+  if (!confirm("Apagar sua conta? Somem seu nome, suas notas, opiniões, comentários e a lista salva. Não dá para desfazer.")) return;
+  const {error} = await sb.rpc("livro_apagar_conta");
+  if (error) return $("cErro").textContent = traduzir(error);
+  $("conta-caixa").close(); await sb.auth.signOut({scope:"local"}); if (eu) saiu(); avisar("Conta apagada");
+}
+
+/* ---------- páginas da comunidade ---------- */
+const chaveNaTela = () => { if (!location.hash.startsWith("#livro=")) return null; try { return decodeURIComponent(location.hash.slice(7)); } catch { return null; } };
+function irPara(l) { location.hash = "livro=" + encodeURIComponent(l.chave || chaveLivro(l)); scrollTo(0, 0); }
+let telaAtual = 0, ordem = "opinioes", limite = 20;
+function rota() {
+  const chave = chaveNaTela(), com = !!chave || location.hash === "#comunidade";
+  document.body.classList.toggle("com", com);
+  document.querySelectorAll("[data-vai]").forEach(b => b.toggleAttribute("aria-current", !!b.dataset.vai === com));
+  document.title = com ? "Comunidade | Livro da Vez" : "Livro da Vez";
+  limite = 20; if (chave) verLivro(chave); else if (com) verComunidade();
+}
+const fixas = n => n ? `<span class="fixas" role="img" aria-label="${quantos(n, "estrela", "estrelas")}">${"★".repeat(n)}${"☆".repeat(5 - n)}</span>` : "";
+const dia = s => new Date(s).toLocaleDateString("pt-BR", {day:"numeric", month:"short", year:"numeric"});
+const PERFIL_A = "livro_perfis!livro_avaliacoes_user_id_fkey(nome)", PERFIL_C = "livro_perfis!livro_comentarios_user_id_fkey(nome)";
+const semResposta = t => `<p>${t}</p><div class="acoes" style="margin-top:14px"><button class="bt" data-recarrega>Tentar de novo</button></div>`;
+const textoPost = a => !a.texto ? "" : a.spoiler ? `<button class="fio" data-spoiler>Mostrar opinião com spoiler</button><p class="texto" hidden>${esc(a.texto)}</p>` : `<p class="texto">${esc(a.texto)}</p>`;
+
+async function verComunidade(quieto) {
+  const alvo = $("comunidade"), minha = ++telaAtual;
+  if (!quieto) alvo.innerHTML = "<p>Carregando…</p>";
+  await esperaBanco;
+  if (!sb) return alvo.innerHTML = semResposta("A comunidade não carregou. Confira a internet.");
+  let q = sb.from("livro_notas").select("*");
+  q = ordem === "media" ? q.order("media", {ascending:false, nullsFirst:false}).order("notas", {ascending:false}) : ordem === "ultima" ? q.order("ultima", {ascending:false}) : q.order("opinioes", {ascending:false}).order("notas", {ascending:false});
+  const [n, o] = await Promise.all([q.limit(24), sb.from("livro_avaliacoes").select(`id,livro,titulo,autor,ref,nota,texto,spoiler,criado_em,${PERFIL_A}`).not("texto", "is", null).order("criado_em", {ascending:false}).limit(limite)]);
+  if (minha !== telaAtual) return;
+  if (n.error || o.error) return alvo.innerHTML = semResposta("A comunidade não carregou agora.");
+  if (!n.data.length) return alvo.innerHTML = `<h2>A primeira opinião pode ser a sua</h2><p>Procure ali em cima um livro que você já leu, dê a nota e conte o que achou.</p>`;
+  const livros = n.data.map(x => { medias.set(x.livro, x); return soltar(x); });
+  await buscarCapas(livros); if (minha !== telaAtual) return;
+  alvo.innerHTML = `<div class="titulo"><h2>Livros comentados</h2><select id="ordem" aria-label="Ordem dos livros">${[["opinioes", "Mais comentados"], ["media", "Melhores notas"], ["ultima", "Mais recentes"]].map(([v, t]) => `<option value="${v}" ${v === ordem ? "selected" : ""}>${t}</option>`).join("")}</select></div>
+  <div class="grade">${livros.map((l, i) => `<button class="cartao" data-ver="${l.id}"><span class="capa" style="width:100%">${capa(l)}</span><b>${esc(l.titulo)}</b><small>${esc(l.autor)}</small><span class="media">${textoMedia(n.data[i])}</span></button>`).join("")}</div>
+  ${o.data.length ? `<h2 style="margin:48px 0 0">Últimas opiniões</h2><div class="posts">${o.data.map(a => `<article class="post"><div class="quem"><b>${esc(a.livro_perfis?.nome)}</b>${fixas(a.nota)}<span>${dia(a.criado_em)}</span></div><button class="fio" data-ver="${soltar(a).id}">${esc(a.titulo)}</button>${textoPost(a)}</article>`).join("")}</div>${o.data.length === limite ? `<button class="bt leve" data-mais>Ver mais opiniões</button>` : ""}` : ""}`;
+}
+
+async function verLivro(chave, quieto) {
+  const alvo = $("comunidade"), minha = ++telaAtual;
+  if (!quieto) alvo.innerHTML = "<p>Carregando…</p>";
+  await esperaBanco;
+  if (!sb) return alvo.innerHTML = semResposta("A comunidade não carregou. Confira a internet.");
+  const [n, o] = await Promise.all([sb.from("livro_notas").select("*").eq("livro", chave).maybeSingle(),
+    sb.from("livro_avaliacoes").select(`*,${PERFIL_A},livro_comentarios!livro_comentarios_avaliacao_id_fkey(id,texto,criado_em,user_id,oculto,${PERFIL_C})`).eq("livro", chave).order("criado_em", {ascending:false}).limit(limite)]);
+  if (minha !== telaAtual) return;
+  if (n.error || o.error) return alvo.innerHTML = semResposta("As opiniões não carregaram agora.");
+  medias.set(chave, n.data);
+  const l = acharLivro(chave) || (n.data ? soltar(n.data) : o.data[0] ? soltar(o.data[0]) : null);
+  if (!l) return alvo.innerHTML = `<h2>Ainda não há opiniões sobre esse livro</h2><p>Procure o nome dele ali em cima para escrever a primeira.</p>`;
+  await buscarCapas([l]); if (minha !== telaAtual) return;
+  const naLista = d.livros.includes(l), lidos = o.data.filter(a => a.texto || a.livro_comentarios.length);
+  document.title = `${l.titulo} | Livro da Vez`;
+  alvo.innerHTML = `<button class="fio" data-vai="comunidade">← Todos os livros</button>
+  <div class="fichona"><div class="capa">${capa(l)}</div><div><h2>${esc(l.titulo)}</h2><p class="autor">${esc(l.autor)}</p><p class="media">${textoMedia(n.data) || "Ainda sem notas"}</p>
+  <p style="margin-top:18px;font-weight:700">Sua nota</p><div data-avalia="${l.id}">${avaliacao(l)}</div>
+  <div class="acoes"><button class="bt" data-preco="${l.id}">Ver preços</button>${naLista ? "" : `<button class="bt leve" data-poe="${l.id}">Colocar na minha lista</button>`}</div></div></div>
+  <h2>Opiniões</h2>${lidos.length ? `<div class="posts">${lidos.map(post).join("")}</div>` : `<p>Ninguém escreveu sobre este livro ainda.</p>`}
+  ${o.data.length === limite ? `<button class="bt leve" data-mais>Ver mais opiniões</button>` : ""}`;
+}
+const escondida = a => a.oculto ? `<p class="dica">Escondida pela moderação. Só você está vendo.</p>` : "";
+function post(a) {
+  const minha = eu?.id === a.user_id, cs = a.livro_comentarios.sort((x, y) => x.criado_em < y.criado_em ? -1 : 1);
+  return `<article class="post"><div class="quem"><b>${esc(a.livro_perfis?.nome)}</b>${fixas(a.nota)}<span>${dia(a.criado_em)}</span></div>${escondida(a)}${textoPost(a)}
+  <div class="pe"><button class="fio" data-responde="${a.id}">Comentar</button>${minha ? `<button class="fio" data-tirapost>Apagar</button>` : `<button class="fio" data-denuncia="avaliacao_id,${a.id}">Denunciar</button>`}</div>
+  ${cs.length ? `<div class="respostas">${cs.map(c => `<div class="post"><div class="quem"><b>${esc(c.livro_perfis?.nome)}</b><span>${dia(c.criado_em)}</span></div>${escondida(c)}<p class="texto">${esc(c.texto)}</p><div class="pe">${eu?.id === c.user_id ? `<button class="fio" data-tiracom="${c.id}">Apagar</button>` : `<button class="fio" data-denuncia="comentario_id,${c.id}">Denunciar</button>`}</div></div>`).join("")}</div>` : ""}</article>`;
+}
+document.addEventListener("click", async e => {
+  const b = e.target.closest("button"); if (!b) return;
+  const x = b.dataset, naTela = chaveNaTela();
+  if (x.vai !== undefined) { if (x.vai) location.hash = x.vai; else { history.pushState(null, "", location.pathname + location.search); rota(); } scrollTo(0, 0); }
+  if (x.ver) irPara(livro(x.ver));
+  if (x.recarrega !== undefined) { if (sb) rota(); else location.reload(); }
+  if (x.mais !== undefined) { limite += 20; naTela ? verLivro(naTela, true) : verComunidade(true); }
+  if (x.spoiler !== undefined) { b.nextElementSibling.hidden = false; b.remove(); }
+  if (x.poe) { const {titulo, autor, capa, ref, ebook, nota, opiniao, spoiler, publica, pend} = livro(x.poe); soltos.delete(x.poe); adicionar({titulo, autor, capa, ref, ebook, nota, opiniao, spoiler, publica, pend}); verLivro(naTela, true); }
+  if (x.responde) {
+    if (!eu) return abrirConta("criar", "Crie sua conta para comentar.");
+    const pe = b.parentElement; if (pe.nextElementSibling?.matches(".comenta")) return pe.nextElementSibling.remove();
+    pe.insertAdjacentHTML("afterend", `<form class="comenta" data-comenta="${x.responde}"><textarea required maxlength="1000" aria-label="Seu comentário" placeholder="Escreva seu comentário"></textarea><button class="bt">Comentar</button></form>`);
+    pe.nextElementSibling.querySelector("textarea").focus();
+  }
+  if (x.tirapost !== undefined && confirm("Apagar sua nota e sua opinião deste livro? Os comentários embaixo dela também somem.")) {
+    const l = acharLivro(naTela); Object.assign(l, {nota:0, opiniao:"", spoiler:false}); mudou(l);
+  }
+  if (x.tiracom && confirm("Apagar seu comentário?")) {
+    const {error} = await sb.from("livro_comentarios").delete().eq("id", x.tiracom);
+    error ? avisar(traduzir(error)) : verLivro(naTela, true);
+  }
+  if (x.denuncia) {
+    if (!eu) return abrirConta("criar", "Crie sua conta para denunciar.");
+    if (!confirm("Denunciar esta publicação? Ela vai para a moderação do site.")) return;
+    const [campo, id] = x.denuncia.split(","), {error} = await sb.from("livro_denuncias").insert({[campo]:+id});
+    avisar(!error ? "Denúncia enviada" : error.code === "23505" ? "Você já denunciou esta publicação" : traduzir(error));
+  }
+});
+document.addEventListener("submit", async e => {
+  const id = e.target.dataset.comenta; if (!id) return;
+  e.preventDefault(); const t = e.target.querySelector("textarea"), b = e.target.querySelector("button"), texto = t.value.trim(), naTela = chaveNaTela(); if (!texto) return;
+  b.disabled = true;
+  const {error} = await sb.from("livro_comentarios").insert({avaliacao_id:+id, texto});
+  b.disabled = false; if (error) return avisar(traduzir(error));
+  avisar("Comentário publicado"); verLivro(naTela, true);
+});
+document.addEventListener("change", e => { if (e.target.id === "ordem") { ordem = e.target.value; verComunidade(true); } });
 
 $("declara").textContent = AMAZON_TAG ? AVISO : "Modo família: neste aparelho, os links da Amazon não têm código de afiliada.";
-pintar(); receber();
+pintar(); receber(); rota(); ligarBanco();
 }
 </script>
 </body>
