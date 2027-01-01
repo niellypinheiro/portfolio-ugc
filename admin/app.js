@@ -16,7 +16,7 @@
     ["checklist", "Checklist portfólio", "checklist"],
     ["transcricoes", "Transcrições", "transcricao"],
     ["cacto", "Cacto UGC", "cacto"],
-    ["livro", "Livro da Vez", "livro"],
+    ["livro", "Clube do Livro", "livro"],
     ["empresas_servicos", "Empresas de Serviços", "empresas_servicos"],
     ["prospeccao_smartbrand", "Prospecção", "prospeccao"],
     ["financeiro", "Financeiro", "financeiro"],

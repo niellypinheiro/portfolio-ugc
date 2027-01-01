@@ -1,9 +1,9 @@
 /* =========================================================================
-   Aba LIVRO DA VEZ: quem criou conta no site do clube do livro, o que estão
+   Aba CLUBE DO LIVRO: quem criou conta no site do clube do livro, o que estão
    avaliando e comprando, e a moderação das publicações.
-   Os dados ficam no Supabase do Livro da Vez (conta separada). As funções
+   Os dados ficam no Supabase do Clube do Livro (conta separada). As funções
    livro_admin_* só respondem para quem está na tabela livro_donas.
-   SQL em supabase/livro-da-vez.sql.
+   SQL em supabase/livro-da-vez.sql e livro-clubes.sql.
    ========================================================================= */
 (function () {
   "use strict";
@@ -43,7 +43,7 @@
       if (r.error) { msg.textContent = "E-mail ou senha não conferem."; return; }
       P.ir("livro");
     });
-    raiz.append(cartao("Entrar no Livro da Vez", form));
+    raiz.append(cartao("Entrar no Clube do Livro", form));
   }
   async function sair() { await cliente().auth.signOut({ scope: "local" }); P.ir("livro"); }
   const botoes = () => h("div", { class: "secao", estilo: { display: "flex", gap: "8px", "flex-wrap": "wrap" } },
@@ -67,6 +67,7 @@
         metrica("Contas que abriram hoje", n(d.ativas_hoje), n(d.ativas_7d) + " em 7 dias"),
         metrica("Notas dadas", n(d.notas), n(d.opinioes) + " com opinião escrita"),
         metrica("Comentários", n(d.comentarios)),
+        metrica("Clubes com código", n(d.clubes), n(d.em_clubes) + (d.em_clubes === 1 ? " pessoa" : " pessoas") + " em clubes"),
         metrica("Listas com sorteio", n(d.sorteios)),
         metrica("Para moderar", n(denunciadas), denunciadas ? "publicações denunciadas" : "nenhuma denúncia")),
       botoes());
@@ -85,7 +86,7 @@
         h("p", { class: "fraco", text: "Quem marcou \"Já comprei\" no site. Pode ter comprado em qualquer loja: suas vendas de afiliada aparecem só no painel da Amazon." }),
         tabela(["Livro", "Pessoas"], d.comprados.map((l) => [l.titulo, n(l.n)]), [1], "Ninguém marcou ainda.")))));
 
-    const baixar = h("button", { type: "button", class: "btn", onclick: () => P.baixarCSV("contas-livro-da-vez.csv",
+    const baixar = h("button", { type: "button", class: "btn", onclick: () => P.baixarCSV("contas-clube-do-livro.csv",
       ["Nome", "E-mail", "Criou a conta", "Última visita", "Avaliações", "Comentários"],
       contas.map((c) => [c.nome, c.email, data(c.criado_em), data(c.visto_em), c.avaliacoes, c.comentarios])) }, P.ic("baixar"), "Planilha");
     raiz.append(cartao("Contas (" + n(contas.length) + ")", tabela(["Nome", "E-mail", "Criou a conta", "Última visita", "Avaliações", "Comentários"],
