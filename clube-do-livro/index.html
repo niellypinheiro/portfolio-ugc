@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Livro da Vez</title>
+<meta name="description" content="Monte a lista do seu clube do livro, compare preços e sorteie o livro de cada mês.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect x='5' y='3' width='22' height='26' rx='3' fill='%23a3123a'/><rect x='9' y='3' width='3' height='26' fill='%23ffd34d'/></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Caprasimo&family=Figtree:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--cereja:#a3123a;--vinho:#74092a;--rosa:#ffd0db;--claro:#fff3f5;--sol:#ffd34d;--tinta:#2c0a15;--suave:#7a4354}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth}
+body{margin:0;background:#fff;color:var(--tinta);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip;padding-bottom:84px}
+img{max-width:100%}
+h1,h2,h3,p{margin:0}
+h1,h2,.marca{font-family:Caprasimo,Georgia,serif;font-weight:400;line-height:1.05;text-wrap:balance}
+h1{font-size:clamp(34px,5vw,54px)}
+h2{font-size:clamp(28px,3.6vw,40px)}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;border:0}
+:focus-visible{outline:3px solid #1463d8;outline-offset:2px}
+.faixa{padding:clamp(28px,4vw,60px) max(5vw,16px)}
+.dentro{max-width:1180px;margin:auto}
+.bt{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:10px 20px;border-radius:999px;background:var(--sol);color:var(--tinta);font-weight:700;text-decoration:none}
+.bt:hover{background:#ffe07d}
+.bt.leve{background:var(--rosa)}.bt.leve:hover{background:#ffbfce}
+.bt:disabled{opacity:.55;cursor:not-allowed}
+
+.topo{background:var(--cereja);color:#fff;padding-top:20px}
+.marca{font-size:24px;color:var(--sol)}
+.heroi{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:clamp(20px,4vw,60px);align-items:center;margin-top:16px}
+.heroi p{margin:14px 0 22px;font-size:18px;color:#ffe3ea;max-width:46ch}
+.globo{width:100%;max-height:440px;display:block}
+.busca{position:relative;max-width:560px}
+.busca label{display:block;font-weight:700;margin-bottom:6px}
+.busca input{width:100%;height:58px;border:0;border-radius:14px;background:#fff;color:var(--tinta);padding:0 18px;font-size:18px}
+.busca input::placeholder{color:#8d6a75}
+#achados{position:absolute;z-index:20;left:0;right:0;top:100%;margin-top:8px;background:#fff;color:var(--tinta);border-radius:14px;box-shadow:0 18px 40px #3d041688;overflow:auto;max-height:420px}
+#achados button{display:flex;gap:12px;align-items:center;width:100%;text-align:left;background:none;padding:10px 14px;min-height:64px}
+#achados button:hover,#achados button:focus-visible{background:var(--claro);outline-offset:-3px}
+#achados img,#achados .semcapa{width:38px;height:56px;object-fit:cover;border-radius:3px;flex:none;background:var(--rosa)}
+#achados small{display:block;color:var(--suave);font-size:14px}
+#achados p{margin:0;padding:14px;font-size:15px;color:var(--suave)}
+
+.ajustes{background:var(--rosa);padding-block:22px}
+.ajustes .dentro{display:flex;flex-wrap:wrap;gap:16px 28px;align-items:end}
+.campo{display:grid;gap:5px;font-weight:600;font-size:15px}
+.campo input,.campo select{height:46px;border:0;border-radius:10px;background:#fff;padding:0 14px;font-size:16px;max-width:100%}
+.campo:first-child{flex:1 1 220px}
+.passo{display:flex;align-items:center;background:#fff;border-radius:10px;width:max-content}
+.passo button{width:46px;height:46px;background:none;font-size:22px;font-weight:700;color:var(--cereja)}
+.passo output{min-width:30px;text-align:center;font-weight:700;font-size:18px}
+#conta{font-size:17px;padding-bottom:10px}
+
+.titulo{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:10px 24px;margin-bottom:24px}
+.titulo p{color:var(--suave)}
+.grade{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:28px 20px}
+.livro{display:flex;flex-direction:column}
+.capa{position:relative;aspect-ratio:2/3;border-radius:4px 8px 8px 4px;overflow:hidden;background:var(--rosa);box-shadow:0 10px 18px #2c0a1533}
+.capa img{width:100%;height:100%;object-fit:cover;display:block}
+.capa .feita{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:space-between;padding:18px 14px 14px 22px;color:#fff;background:linear-gradient(90deg,#0003 0 10px,transparent 10px),var(--c,var(--cereja))}
+.feita b{font:400 20px/1.1 Caprasimo,Georgia,serif;overflow-wrap:anywhere}
+.feita span{font-size:13px}
+.vaga{aspect-ratio:2/3;border:2px dashed #e5a5b5;border-radius:4px 8px 8px 4px;display:grid;place-items:center;font:400 40px Caprasimo,Georgia,serif;color:#dd94a7;background:var(--claro)}
+.livro h3{font-size:16px;line-height:1.25;margin-top:12px;overflow-wrap:anywhere}
+.livro .autor{font-size:14px;color:var(--suave);margin-bottom:8px}
+.tira{position:absolute;right:6px;top:6px;width:44px;height:44px;border-radius:50%;background:#fff;font-size:20px;line-height:1;color:var(--vinho);box-shadow:0 2px 6px #0004}
+.preco{margin-top:auto;min-height:44px;border-radius:10px;background:var(--rosa);font-weight:700;font-size:14px;padding:6px 10px;width:100%}
+.preco:hover{background:#ffbfce}
+.preco.tem{background:var(--sol)}
+
+#ano{background:var(--vinho);color:#fff}
+#ano .titulo p,#ano .autor{color:#ffcbd7}
+#ano .preco{color:var(--tinta)}
+.mes{font:400 24px/1 Caprasimo,Georgia,serif;color:var(--sol);margin-bottom:12px;text-transform:capitalize}
+.mes small{font:600 14px Figtree,sans-serif;color:#ffcbd7}
+.fechado{aspect-ratio:2/3;border-radius:4px 8px 8px 4px;background:var(--cereja);display:grid;place-items:center;font:400 64px Caprasimo,Georgia,serif;color:var(--sol)}
+.surge{animation:surge .5s cubic-bezier(.2,1.3,.5,1)}
+@keyframes surge{from{transform:scale(.7) rotate(-5deg);opacity:0}}
+.acoes{display:flex;flex-wrap:wrap;gap:10px;margin-top:32px}
+.lido{display:flex;align-items:center;gap:8px;min-height:44px;font-size:15px}
+.lido input{width:22px;height:22px;accent-color:var(--sol)}
+#sobras{margin-top:24px;color:#ffcbd7}
+footer{font-size:14px;color:var(--suave)}
+
+.barra{position:fixed;z-index:15;left:0;right:0;bottom:0;background:var(--tinta);color:#fff;padding:12px max(5vw,16px) calc(12px + env(safe-area-inset-bottom,0px))}
+.barra .dentro{display:flex;align-items:center;justify-content:space-between;gap:14px}
+.barra .bt{flex:none}
+
+dialog{border:0;padding:0;color:var(--tinta)}
+#precos{width:min(540px,calc(100vw - 24px));border-radius:18px;padding:22px;max-height:90vh;overflow:auto}
+dialog::backdrop{background:#2c0a15b8}
+.cab{display:flex;gap:16px;margin-bottom:14px}
+.cab .capa{width:74px;flex:none}.cab .feita{padding:8px 6px 6px 14px}.cab .feita b{font-size:10px}.cab .feita span{display:none}
+.cab h2{font-size:24px}
+.loja{display:grid;grid-template-columns:minmax(0,1fr) 124px;gap:10px;align-items:center;padding:8px 0;border-top:1px solid #f3d5dc}
+.loja a{color:var(--cereja);font-weight:700;min-height:44px;display:flex;flex-direction:column;justify-content:center;line-height:1.25}
+.loja small{font-weight:400;color:var(--suave);font-size:13px}
+.valor{display:flex;align-items:center;gap:6px;border:2px solid #eab8c5;border-radius:10px;padding:0 10px;height:46px}
+.valor input{border:0;width:100%;height:100%;outline:0;background:none;font-size:16px}
+.valor:focus-within{border-color:#1463d8}
+.loja.melhor{background:var(--sol);margin-inline:-10px;padding-inline:10px;border-radius:12px;border-color:transparent}
+.loja.melhor .valor{background:#fff;border-color:#fff}
+.google{width:100%;margin-bottom:14px}
+.dica{font-size:15px;color:var(--suave);margin-bottom:14px}
+#gira{width:100vw;height:100dvh;max-width:none;max-height:none;background:var(--cereja);color:#fff;text-align:center}
+#gira[open]{display:grid;place-content:center;justify-items:center;gap:20px}
+#gira .globo{width:min(84vw,460px);max-height:64vh}
+#gira .miolo{animation:roda .8s linear infinite;transform-origin:210px 180px}
+@keyframes roda{to{transform:rotate(360deg)}}
+#aviso{position:fixed;z-index:40;left:50%;bottom:96px;transform:translateX(-50%);background:#fff;color:var(--tinta);border:2px solid var(--tinta);border-radius:12px;padding:10px 18px;font-weight:600;width:max-content;max-width:calc(100vw - 32px)}
+[hidden]{display:none!important}
+@media(max-width:720px){
+ .heroi{grid-template-columns:minmax(0,1fr)}
+ .topo .globo{max-height:250px}
+ .grade{grid-template-columns:repeat(2,minmax(0,1fr));gap:26px 16px}
+ .barra p{font-size:15px;line-height:1.25}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+
+<header class="faixa topo"><div class="dentro">
+  <div class="marca">Livro da Vez</div>
+  <div class="heroi">
+    <div>
+      <h1>Sorteie o livro de cada mês do seu clube</h1>
+      <p>Coloque os livros que vocês querem ler, compare os preços e deixe a sorte montar o calendário.</p>
+      <div class="busca">
+        <label for="q">Adicionar um livro</label>
+        <input id="q" type="search" placeholder="Nome do livro ou autora" autocomplete="off">
+        <div id="achados" hidden></div>
+      </div>
+    </div>
+    <div id="globoTopo"></div>
+  </div>
+</div></header>
+
+<section class="faixa ajustes" aria-label="Ajustes do clube"><div class="dentro">
+  <label class="campo">Nome do clube<input id="nome" maxlength="50" placeholder="Ex.: Clube das Irmãs"></label>
+  <div class="campo">Livros por mês<div class="passo"><button data-passo="porMes,-1" aria-label="Menos livros por mês">−</button><output id="porMes"></output><button data-passo="porMes,1" aria-label="Mais livros por mês">+</button></div></div>
+  <div class="campo">Durante quantos meses<div class="passo"><button data-passo="meses,-1" aria-label="Menos meses">−</button><output id="meses"></output><button data-passo="meses,1" aria-label="Mais meses">+</button></div></div>
+  <label class="campo">Começa em<select id="inicio"></select></label>
+  <p id="conta"></p>
+</div></section>
+
+<section class="faixa" id="ano" hidden><div class="dentro">
+  <div class="titulo"><h2 id="anoTitulo"></h2><p id="anoResumo"></p></div>
+  <div class="grade" id="calendario"></div>
+  <p id="sobras"></p>
+  <div class="acoes">
+    <button class="bt" id="zap">Mandar no WhatsApp</button>
+    <button class="bt leve" id="link">Copiar link da lista</button>
+    <button class="bt leve" id="desfaz">Apagar sorteio</button>
+  </div>
+</div></section>
+
+<section class="faixa" id="lista"><div class="dentro">
+  <div class="titulo"><h2>Livros do clube</h2><p id="listaResumo"></p></div>
+  <div class="grade" id="livros"></div>
+  <div class="acoes"><button class="bt leve" id="link2">Copiar link da lista</button></div>
+</div></section>
+
+<footer class="faixa"><div class="dentro">A lista fica salva neste aparelho. Para outra pessoa ver, mande o link da lista. Capas: Apple Books e Open Library.</div></footer>
+
+<div class="barra"><div class="dentro"><p id="status" role="status"></p><button class="bt" id="sortear">Sortear</button></div></div>
+
+<dialog id="precos" aria-label="Preços do livro"></dialog>
+<dialog id="gira" aria-label="Sorteando"><div id="globoGira"></div><h2>Misturando os livros…</h2></dialog>
+<div id="aviso" role="status" hidden></div>
+
+<script>
+{
+// Quando tiver cadastro no Amazon Associados, coloque o código aqui (ex.: "seunome-20").
+const AMAZON_TAG = "";
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const reais = n => n.toLocaleString("pt-BR", {style:"currency", currency:"BRL"});
+const semAcento = s => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+const CORES = ["#a3123a","#0f6b6b","#d4531c","#274b9f","#7c2f7a","#3f6b25"];
+const LOJAS = [
+  ["Amazon", "Livro novo e Kindle", q => "https://www.amazon.com.br/s?i=stripbooks&k=" + q + (AMAZON_TAG ? "&tag=" + AMAZON_TAG : "")],
+  ["Estante Virtual", "Novos e usados de sebos", q => "https://www.estantevirtual.com.br/busca?q=" + q],
+  ["Mercado Livre", "Novos e usados", q => "https://lista.mercadolivre.com.br/livro-" + semAcento(decodeURIComponent(q)).replace(/[^a-z0-9]+/g, "-")],
+  ["Magazine Luiza", "Livro novo", q => "https://www.magazineluiza.com.br/busca/" + q + "/"],
+  ["Buscapé", "Compara várias lojas", q => "https://www.buscape.com.br/search?q=" + q],
+];
+
+/* ---------- dados ---------- */
+const agora = new Date();
+const mesAtual = agora.getFullYear() + "-" + String(agora.getMonth() + 1).padStart(2, "0");
+const vazio = () => ({nome:"", porMes:1, meses:12, inicio:mesAtual, livros:[], sorteio:null});
+let d = vazio();
+try { d = {...vazio(), ...JSON.parse(localStorage.getItem("livro-da-vez") || "{}")}; } catch {}
+const salvar = () => { try { localStorage.setItem("livro-da-vez", JSON.stringify(d)); } catch {} };
+const novoId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+const total = () => d.porMes * d.meses;
+const livro = id => d.livros.find(l => l.id === id);
+const nomeMes = (inicio, i) => {
+  const [a, m] = inicio.split("-").map(Number), dt = new Date(a, m - 1 + i, 1);
+  return [dt.toLocaleDateString("pt-BR", {month:"long"}), dt.getFullYear()];
+};
+const melhor = l => Object.entries(l.precos || {}).sort((a, b) => a[1] - b[1])[0];
+
+let tempoAviso;
+function avisar(t) { $("aviso").textContent = t; $("aviso").hidden = false; clearTimeout(tempoAviso); tempoAviso = setTimeout(() => $("aviso").hidden = true, 3200); }
+
+/* ---------- desenho ---------- */
+function capa(l) {
+  const cor = CORES[[...l.titulo].reduce((s, c) => s + c.charCodeAt(0), 0) % CORES.length];
+  const feita = `<div class="feita" style="--c:${cor}"><b>${esc(l.titulo)}</b><span>${esc(l.autor)}</span></div>`;
+  return feita + (l.capa ? `<img src="${esc(l.capa)}" alt="Capa de ${esc(l.titulo)}" loading="lazy" style="position:relative" onerror="this.remove()">` : "");
+}
+function globo(k) {
+  const pos = [[120,262,-18],[170,282,12],[222,290,-8],[274,276,22],[312,240,-24],[98,212,28],[148,222,-32],[200,234,16],[252,222,-14],[296,188,34],[126,164,-12],[182,176,24],[238,166,-26]];
+  const livros = pos.map(([x, y, r], i) => {
+    const l = d.livros[i];
+    return `<g transform="translate(${x} ${y}) rotate(${r})"><rect x="-25" y="-36" width="54" height="76" rx="3" fill="#3d0416" opacity=".35"/><rect x="-27" y="-39" width="54" height="76" rx="3" fill="${["#ffd34d","#ff8fa8","#2f8f9a","#f4703a","#fff0e0"][i % 5]}"/><rect x="-27" y="-39" width="8" height="76" fill="#0003"/>${l?.capa ? `<image href="${esc(l.capa)}" x="-27" y="-39" width="54" height="76" preserveAspectRatio="xMidYMid slice"/>` : `<rect x="-11" y="-24" width="28" height="7" rx="2" fill="#0003"/>`}</g>`;
+  }).join("");
+  return `<svg class="globo" viewBox="0 0 420 420" role="img" aria-label="Globo de sorteio cheio de livros">
+  <defs><clipPath id="c${k}"><circle cx="210" cy="180" r="158"/></clipPath><linearGradient id="v${k}" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ff9fb5"/><stop offset="1" stop-color="#c62d55"/></linearGradient></defs>
+  <ellipse cx="210" cy="402" rx="170" ry="12" fill="#74092a"/>
+  <path d="M100 400 Q118 340 150 318 H270 Q302 340 320 400Z" fill="#ffd34d"/><path d="M232 318H270Q302 340 320 400H262Q258 350 232 318Z" fill="#e0a91d"/>
+  <circle cx="210" cy="180" r="168" fill="#ffd34d"/><circle cx="210" cy="180" r="158" fill="url(#v${k})"/>
+  <g clip-path="url(#c${k})"><g class="miolo">${livros}</g></g>
+  <path d="M92 130 Q116 66 180 46" stroke="#fff" stroke-width="12" stroke-linecap="round" fill="none" opacity=".65"/>
+  <path d="M376 180h24v52" stroke="#e0a91d" stroke-width="12" stroke-linecap="round" stroke-linejoin="round" fill="none"/><circle cx="400" cy="240" r="14" fill="#fff"/></svg>`;
+}
+function botaoPreco(l) {
+  const m = melhor(l);
+  return `<button class="preco ${m ? "tem" : ""}" data-preco="${l.id}">${m ? reais(m[1]) + " · " + esc(m[0]) : "Ver preços"}</button>`;
+}
+const fichaLivro = l => `<h3>${esc(l.titulo)}</h3><p class="autor">${esc(l.autor)}</p>${botaoPreco(l)}`;
+
+let revelados = Infinity;
+function pintar() {
+  const n = d.livros.length, t = total();
+  if (document.activeElement !== $("nome")) $("nome").value = d.nome;
+  $("porMes").textContent = d.porMes; $("meses").textContent = d.meses;
+  $("conta").innerHTML = `<b>${t} ${t === 1 ? "livro" : "livros"}</b> no total`;
+  const ops = new Set([d.inicio]);
+  for (let i = -1; i < 13; i++) { const x = new Date(agora.getFullYear(), agora.getMonth() + i, 1); ops.add(x.getFullYear() + "-" + String(x.getMonth() + 1).padStart(2, "0")); }
+  $("inicio").innerHTML = [...ops].sort().map(o => `<option value="${o}" ${o === d.inicio ? "selected" : ""}>${nomeMes(o, 0).join(" de ")}</option>`).join("");
+
+  $("livros").innerHTML = d.livros.map(l => `<article class="livro"><div class="capa">${capa(l)}<button class="tira" data-tira="${l.id}" aria-label="Tirar ${esc(l.titulo)}">×</button></div>${fichaLivro(l)}</article>`).join("")
+    + Array.from({length: Math.max(0, t - n)}, (_, i) => `<div class="vaga">${n + i + 1}</div>`).join("");
+  const comPreco = d.livros.map(melhor).filter(Boolean);
+  $("listaResumo").textContent = comPreco.length ? `Melhores preços anotados: ${reais(comPreco.reduce((s, m) => s + m[1], 0))} em ${comPreco.length} ${comPreco.length === 1 ? "livro" : "livros"}` : "";
+  $("globoTopo").innerHTML = globo("a");
+
+  const falta = t - n;
+  $("status").textContent = d.sorteio ? "Sorteio feito!" : n === 0 ? "Adicione o primeiro livro" : falta > 0 ? `${n} de ${t} livros. ${falta === 1 ? "Falta 1" : "Faltam " + falta}.` : falta < 0 ? `${n} livros na lista, ${t} serão sorteados` : `${n} livros prontos para o sorteio`;
+  $("sortear").textContent = d.sorteio ? "Sortear de novo" : "Sortear";
+  $("sortear").disabled = n < 2;
+  pintarAno(); salvar();
+}
+function pintarAno() {
+  const s = d.sorteio; $("ano").hidden = !s; if (!s) return;
+  const meses = Math.ceil(s.ids.length / s.porMes);
+  $("anoTitulo").textContent = d.nome ? `As leituras do ${d.nome}` : "As leituras do clube";
+  $("anoResumo").textContent = `${s.ids.length} livros em ${meses} ${meses === 1 ? "mês" : "meses"}`;
+  $("calendario").innerHTML = s.ids.map((id, i) => {
+    const [m, a] = nomeMes(s.inicio, Math.floor(i / s.porMes)), l = livro(id);
+    const cab = `<div class="mes">${m} <small>${a}</small></div>`;
+    if (i >= revelados) return `<article class="livro">${cab}<div class="fechado">?</div></article>`;
+    if (!l) return `<article class="livro">${cab}<div class="vaga">–</div><p class="autor">Livro retirado da lista</p></article>`;
+    return `<article class="livro ${i === revelados - 1 ? "surge" : ""}">${cab}<div class="capa">${capa(l)}</div>${fichaLivro(l)}<label class="lido"><input type="checkbox" data-lido="${id}" ${l.lido ? "checked" : ""}> Já lemos</label></article>`;
+  }).join("");
+  const fora = d.livros.filter(l => !s.ids.includes(l.id));
+  $("sobras").textContent = fora.length && revelados >= s.ids.length ? "Ficaram para a próxima: " + fora.map(l => l.titulo).join(", ") + "." : "";
+}
+
+/* ---------- busca ---------- */
+const capaApple = u => (u || "").replace(/\/\d+x\d+bb\./, "/600x600bb.");
+const daApple = r => ({titulo:r.trackName, autor:r.artistName || "", capa:capaApple(r.artworkUrl100), ref:"a" + r.trackId, ebook:r.price > 0 ? r.price : null});
+async function pegar(url) { const r = await fetch(url, {signal:AbortSignal.timeout(9000)}); if (!r.ok) throw new Error(r.status); return r.json(); }
+async function procurar(q) {
+  const e = encodeURIComponent(q), saida = []; let falhas = 0;
+  try { saida.push(...(await pegar(`https://itunes.apple.com/search?term=${e}&country=br&media=ebook&limit=8`)).results.filter(r => r.trackName).map(daApple)); } catch { falhas++; }
+  const bate = saida.some(l => semAcento(l.titulo).startsWith(semAcento(q)) || semAcento(l.autor).includes(semAcento(q)));
+  if (!bate) try {
+    const o = (await pegar(`https://openlibrary.org/search.json?q=${e}&limit=6&fields=title,author_name,cover_i`)).docs
+      .filter(x => x.cover_i).map(x => ({titulo:x.title, autor:(x.author_name || [""])[0], capa:`https://covers.openlibrary.org/b/id/${x.cover_i}-L.jpg`, ref:"o" + x.cover_i, ebook:null}));
+    saida.unshift(...o.filter(l => semAcento(l.titulo + " " + l.autor).includes(semAcento(q)))); 
+    if (saida.length < 3) saida.push(...o.filter(l => !saida.includes(l)));
+  } catch { falhas++; }
+  const s = semAcento(q), nota = l => { const t = semAcento(l.titulo); return t === s ? 0 : t.startsWith(s) ? 1 : (t + " " + semAcento(l.autor)).includes(s) ? 2 : 3; };
+  saida.sort((a, b) => nota(a) - nota(b));
+  return {saida: saida.slice(0, 8), caiu: falhas === 2};
+}
+let vez = 0, espera, achados = [];
+$("q").addEventListener("input", () => {
+  clearTimeout(espera); const q = $("q").value.trim(), eu = ++vez;
+  if (q.length < 3) { $("achados").hidden = true; return; }
+  achados = []; $("achados").innerHTML = "<p>Procurando…</p>"; $("achados").hidden = false;
+  espera = setTimeout(async () => {
+    const r = await procurar(q); if (eu !== vez) return;
+    achados = r.saida;
+    $("achados").innerHTML = (r.caiu ? "<p>A busca de capas não respondeu. Você pode adicionar só pelo nome.</p>" : "")
+      + achados.map((l, i) => `<button data-achado="${i}"><img src="${esc(l.capa)}" alt=""><span><b>${esc(l.titulo)}</b><small>${esc(l.autor)}</small></span></button>`).join("")
+      + `<button data-achado="manual"><span class="semcapa"></span><span><b>Adicionar “${esc(q)}” sem capa</b><small>Se o livro não apareceu acima</small></span></button>`;
+  }, 500);
+});
+$("q").addEventListener("keydown", e => {
+  if (e.key === "Escape") $("achados").hidden = true;
+  if (e.key === "ArrowDown") { e.preventDefault(); $("achados").querySelector("button")?.focus(); }
+  if (e.key === "Enter") $("achados").querySelector("button")?.click();
+});
+$("achados").addEventListener("keydown", e => {
+  const alvo = e.key === "ArrowDown" ? document.activeElement.nextElementSibling : e.key === "ArrowUp" ? document.activeElement.previousElementSibling || $("q") : null;
+  if (alvo) { e.preventDefault(); alvo.focus(); }
+  if (e.key === "Escape") { $("achados").hidden = true; $("q").focus(); }
+});
+function adicionar(l) {
+  if (d.livros.some(x => semAcento(x.titulo) === semAcento(l.titulo) && semAcento(x.autor) === semAcento(l.autor))) return avisar("Esse livro já está na lista");
+  d.livros.push({id:novoId(), precos:{}, lido:false, ...l});
+  vez++; $("q").value = ""; $("achados").hidden = true; $("q").focus({preventScroll:true});
+  pintar(); avisar(`“${l.titulo}” entrou na lista`);
+}
+
+/* ---------- preços ---------- */
+const lerValor = t => { t = t.replace(/[^\d.,]/g, ""); if (t.includes(",")) t = t.replace(/\./g, "").replace(",", "."); const n = parseFloat(t); return n > 0 ? n : null; };
+let aberto;
+function abrirPrecos(id) {
+  const l = aberto = livro(id); if (!l) return;
+  const q = encodeURIComponent((l.titulo.replace(/\s*[(:].*$/, "") + " " + l.autor).trim());
+  $("precos").innerHTML = `<div class="cab"><div class="capa">${capa(l)}</div><div><h2>${esc(l.titulo)}</h2><p class="autor">${esc(l.autor)}</p></div></div>
+  <p class="dica">Abra as lojas, veja o valor com frete e anote ao lado. O menor fica marcado.${l.ebook ? ` Para comparar: o e-book custava ${reais(l.ebook)} na Apple Books quando você adicionou.` : ""}</p>`
+  + `<a class="bt google" href="https://www.google.com/search?udm=28&hl=pt-BR&gl=br&q=${encodeURIComponent("livro ")}${q}" target="_blank" rel="noopener">Ver lojas e preços no Google ↗</a>`
+  + LOJAS.map(([n, s, u], i) => `<div class="loja" data-loja="${n}"><a href="${u(q)}" target="_blank" rel="noopener">${n} ↗<small>${s}</small></a><div class="valor">R$<input id="valor${i}" inputmode="decimal" placeholder="0,00" aria-label="Preço em ${n}" value="${l.precos[n] ? l.precos[n].toFixed(2).replace(".", ",") : ""}"></div></div>`).join("")
+  + `<div class="acoes" style="margin-top:16px"><button class="bt" data-fecha>Pronto</button></div>`;
+  marcar(); $("precos").showModal();
+}
+function marcar() { const m = melhor(aberto); document.querySelectorAll(".loja").forEach(x => x.classList.toggle("melhor", m?.[0] === x.dataset.loja)); }
+$("precos").addEventListener("input", e => {
+  const n = e.target.closest(".loja").dataset.loja, v = lerValor(e.target.value);
+  if (v) aberto.precos[n] = v; else delete aberto.precos[n];
+  marcar(); salvar();
+});
+$("precos").addEventListener("close", pintar);
+$("precos").addEventListener("click", e => { if (e.target === $("precos") || e.target.closest("[data-fecha]")) $("precos").close(); });
+
+/* ---------- sorteio ---------- */
+function aleatorio(n) { const lim = Math.floor(2 ** 32 / n) * n, b = new Uint32Array(1); do crypto.getRandomValues(b); while (b[0] >= lim); return b[0] % n; }
+function embaralhar(a) { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = aleatorio(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+const pausa = ms => new Promise(r => setTimeout(r, ms));
+$("sortear").addEventListener("click", async () => {
+  const n = d.livros.length, t = total();
+  if (d.sorteio && !confirm("Já existe um sorteio. Quer apagar esse resultado e sortear de novo?")) return;
+  if (n < t && !confirm(`A lista tem ${n} de ${t} livros. Quer sortear só com esses ${n}?`)) return;
+  const calmo = matchMedia("(prefers-reduced-motion:reduce)").matches;
+  d.sorteio = {ids: embaralhar(d.livros.map(l => l.id)).slice(0, t), porMes: d.porMes, inicio: d.inicio};
+  d.livros.forEach(l => l.lido = false); salvar();
+  $("sortear").disabled = true;
+  if (!calmo) { $("globoGira").innerHTML = globo("b"); $("gira").showModal(); await pausa(2600); $("gira").close(); }
+  revelados = calmo ? Infinity : 0; pintar(); $("sortear").disabled = true;
+  $("ano").scrollIntoView();
+  if (!calmo) { await pausa(700); for (revelados = 1; d.sorteio && revelados <= d.sorteio.ids.length; revelados++) { pintarAno(); await pausa(750); } }
+  revelados = Infinity; pintar();
+});
+$("gira").addEventListener("cancel", e => e.preventDefault());
+
+/* ---------- compartilhar ---------- */
+function linkLista() {
+  const s = d.sorteio, pac = [1, d.nome, d.porMes, d.meses, d.inicio, d.livros.map(l => [l.titulo, l.autor, l.ref || ""]), s ? [s.porMes, s.inicio, s.ids.map(i => d.livros.findIndex(l => l.id === i))] : 0];
+  const b = new TextEncoder().encode(JSON.stringify(pac));
+  return location.href.split("#")[0] + "#lista=" + btoa(String.fromCharCode(...b)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+}
+async function receber() {
+  const h = location.hash.match(/^#lista=(.+)/); if (!h) return;
+  history.replaceState(null, "", location.pathname + location.search);
+  try {
+    const p = JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(h[1].replace(/-/g, "+").replace(/_/g, "/")), c => c.charCodeAt(0))));
+    if (d.livros.length && !confirm("Abrir a lista que você recebeu? Ela vai substituir a lista salva neste aparelho.")) return;
+    const lim = (v, a, b) => Math.min(b, Math.max(a, parseInt(v) || a)), mes = m => /^\d{4}-(0[1-9]|1[0-2])$/.test(m) ? m : mesAtual;
+    const livros = p[5].slice(0, 200).map(([t, a, r]) => ({id:novoId(), titulo:String(t), autor:String(a), ref:/^[ao]\d+$/.test(r) ? r : "", capa:/^o\d+$/.test(r) ? `https://covers.openlibrary.org/b/id/${r.slice(1)}-L.jpg` : "", ebook:null, precos:{}, lido:false}));
+    d = {nome:String(p[1]).slice(0, 50), porMes:lim(p[2], 1, 10), meses:lim(p[3], 1, 24), inicio:mes(p[4]), livros, sorteio: p[6] ? {porMes:lim(p[6][0], 1, 10), inicio:mes(p[6][1]), ids:p[6][2].map(i => livros[i]?.id || "x")} : null};
+    pintar();
+    const ids = livros.filter(l => l.ref[0] === "a").map(l => l.ref.slice(1));
+    if (ids.length) {
+      const r = (await pegar(`https://itunes.apple.com/lookup?id=${ids.join(",")}&country=br`)).results;
+      r.forEach(x => { const l = livros.find(l => l.ref === "a" + x.trackId); if (l) Object.assign(l, {capa:daApple(x).capa, ebook:daApple(x).ebook}); });
+      pintar();
+    }
+  } catch { avisar("Não consegui carregar tudo desse link"); }
+}
+$("link2").addEventListener("click", () => $("link").click());
+$("link").addEventListener("click", async () => {
+  const u = linkLista();
+  try { await navigator.clipboard.writeText(u); avisar("Link copiado"); } catch { prompt("Copie o link:", u); }
+});
+$("zap").addEventListener("click", () => {
+  const s = d.sorteio, linhas = s.ids.map((id, i) => { const [m, a] = nomeMes(s.inicio, Math.floor(i / s.porMes)), l = livro(id); return l ? `*${m}/${a}*: ${l.titulo}${l.autor ? " (" + l.autor + ")" : ""}` : ""; }).filter(Boolean);
+  const final = location.protocol.startsWith("http") ? "\n\nVer com as capas: " + linkLista() : "";
+  open("https://wa.me/?text=" + encodeURIComponent(`📚 ${d.nome || "Nosso clube do livro"}\n\n${linhas.join("\n")}${final}`), "_blank", "noopener");
+});
+$("desfaz").addEventListener("click", () => { if (confirm("Apagar o resultado do sorteio? Os livros continuam na lista.")) { d.sorteio = null; pintar(); } });
+
+/* ---------- cliques e ajustes ---------- */
+document.addEventListener("click", e => {
+  const b = e.target.closest("button");
+  if (!e.target.closest(".busca")) $("achados").hidden = true;
+  if (!b) return;
+  const {achado, tira, preco, passo} = b.dataset;
+  if (achado) adicionar(achado === "manual" ? {titulo:$("q").value.trim(), autor:"", capa:"", ref:"", ebook:null} : achados[achado]);
+  if (preco) abrirPrecos(preco);
+  if (tira) { const l = livro(tira); if (confirm(`Tirar “${l.titulo}” da lista?`)) { d.livros = d.livros.filter(x => x !== l); pintar(); } }
+  if (passo) { const [k, v] = passo.split(","); d[k] = Math.min(k === "meses" ? 24 : 10, Math.max(1, d[k] + +v)); pintar(); }
+});
+$("calendario").addEventListener("change", e => { const l = livro(e.target.dataset.lido); if (l) { l.lido = e.target.checked; salvar(); } });
+$("nome").addEventListener("input", e => { d.nome = e.target.value; pintarAno(); salvar(); });
+$("inicio").addEventListener("change", e => { d.inicio = e.target.value; pintar(); });
+addEventListener("hashchange", receber);
+
+pintar(); receber();
+}
+</script>
+</body>
+</html>
