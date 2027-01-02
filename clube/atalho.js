@@ -14,7 +14,7 @@
     ? ["Toque nos três pontinhos no alto da tela.", "Escolha abrir no navegador.", "Lá, toque de novo em “Colocar na tela do celular”."]
     : iphone
     ? ["Toque em Compartilhar, o quadradinho com a seta para cima. Se ele não aparecer, toque antes nos três pontinhos.", "Escolha “Adicionar à Tela de Início”.", "Toque em “Adicionar”."]
-    : ["Toque nos três pontinhos do navegador.", "Escolha “Adicionar à tela inicial” ou “Instalar app”.", "Confirme."];
+    : ["Toque nos três pontinhos do navegador.", "Escolha “Adicionar à tela inicial” ou “Instalar app”.", "Toque em “Instalar”. Não escolha “Criar atalho”."];
 
   function explicar() {
     let d = document.getElementById("atalho");
