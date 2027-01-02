@@ -4,8 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Clube do Livro</title>
-<meta name="description" content="Monte a lista do seu clube do livro, compare preços e sorteie o livro de cada mês.">
+<meta name="description" content="Monte a lista do seu clube do livro, veja onde comprar e sorteie o livro de cada mês.">
 <link rel="icon" href="/clube/marca/icone.png">
+<link rel="manifest" href="/clube/app.webmanifest">
+<link rel="apple-touch-icon" href="/clube/marca/app-180.png">
+<meta name="apple-mobile-web-app-title" content="Clube do Livro">
 <meta name="theme-color" content="#D9A6A0">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -197,6 +200,7 @@ body:not(.com) .so-com,body:not(.clube) .so-clube,.com .so-sorteio,.clube .so-so
 .caixa{display:flex;gap:10px;align-items:center;min-height:44px;font-size:15px}
 #opiniao .caixa{font-weight:400;margin:0;display:flex}
 .caixa input{width:22px;height:22px;flex:none;accent-color:var(--cereja)}
+.atalho:has([style*=none]){display:none}.atalho{margin-bottom:22px}
 footer a{color:var(--cereja)}
 [hidden]{display:none!important}
 @media(max-width:720px){
@@ -268,7 +272,7 @@ footer a{color:var(--cereja)}
   <button class="fio" id="ajustaSerie" style="margin-top:14px">Ajustar livros em série</button>
 </div></section>
 
-<footer class="faixa"><div class="dentro"><span id="ondeSalva"></span> Para outra pessoa ver, mande o link da lista. Capas: Apple Books e Open Library. <a href="privacidade.html">Privacidade</a><p id="declara" class="declara"></p></div></footer>
+<footer class="faixa"><div class="dentro"><p class="atalho"><button class="bt leve" type="button" data-atalho style="display:none">Colocar na tela do celular</button></p><span id="ondeSalva"></span> Para outra pessoa ver, mande o link da lista. Capas: Apple Books e Open Library. <a href="privacidade.html">Privacidade</a><p id="declara" class="declara"></p></div></footer>
 
 <div class="barra so-sorteio"><div class="dentro"><p id="status" role="status"></p><button class="bt" id="sortear">Sortear</button></div></div>
 
@@ -1194,5 +1198,6 @@ $("declara").textContent = AMAZON_TAG ? AVISO : "Modo família: neste aparelho, 
 pintar(); receber(); rota(); ligarBanco();
 }
 </script>
+<script src="/clube/atalho.js"></script>
 </body>
 </html>
