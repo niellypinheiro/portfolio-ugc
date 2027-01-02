@@ -1,0 +1,17 @@
+{
+  "id": "/clube-do-livro/",
+  "name": "Clube do Livro",
+  "short_name": "Clube do Livro",
+  "description": "Sorteie o livro de cada mês do seu clube.",
+  "lang": "pt-BR",
+  "start_url": "/clube-do-livro/#clube",
+  "scope": "/clube",
+  "display": "standalone",
+  "background_color": "#F3E8D6",
+  "theme_color": "#D9A6A0",
+  "icons": [
+    {"src": "/clube/marca/app-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "/clube/marca/app-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "/clube/marca/app-recorte.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}
