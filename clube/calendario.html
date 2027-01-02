@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Calendário literário | Clube do Livro</title>
+<meta name="description" content="Filmes e séries que vieram dos livros e os lançamentos do ano, com a data de cada estreia.">
+<meta name="theme-color" content="#D9A6A0">
+<meta property="og:title" content="Calendário literário">
+<meta property="og:description" content="Filmes e séries que vieram dos livros e os lançamentos do ano.">
+<meta property="og:image" content="https://niellypinheiro.com.br/clube/marca/compartilhar.png">
+<link rel="icon" type="image/png" sizes="192x192" href="/clube/marca/app-192.png">
+<link rel="icon" type="image/png" sizes="512x512" href="/clube/marca/app-512.png">
+<link rel="manifest" href="/clube/app.webmanifest">
+<link rel="apple-touch-icon" href="/clube/marca/app-180.png">
+<meta name="apple-mobile-web-app-title" content="Clube do Livro">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Caprasimo&family=Figtree:wght@400;600;700&family=Special+Elite&family=Yesteryear&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bordo:#762B3B;--creme:#F3E8D6;--rose:#D9A6A0;--salvia:#A5A77C;--caramelo:#C9955F;--tinta:#3A111B;--papel:#FBF5EA}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--creme);color:var(--tinta);font:17px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
+img,svg{display:block;max-width:100%}
+h1,h2,h3,p,ol,ul{margin:0;padding:0}
+h1,h2,h3,.logo{font-family:Caprasimo,Georgia,serif;font-weight:400;line-height:1.04;color:var(--bordo);text-wrap:balance}
+h1{font-size:clamp(52px,7.6vw,104px);letter-spacing:-.01em}
+h2{font-size:clamp(32px,4.2vw,54px)}
+h3{font-size:22px;line-height:1.15}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--tinta);outline-offset:3px;border-radius:6px}
+.faixa{position:relative;overflow-x:clip;padding:clamp(56px,7vw,104px) max(5vw,20px)}
+.dentro{max-width:1140px;margin:auto;position:relative}
+.rasgo{position:absolute;left:0;width:100%;height:30px;top:-28px;max-width:none}
+.bt{display:inline-flex;align-items:center;justify-content:center;min-height:54px;padding:12px 26px;border-radius:999px;font-weight:700;font-size:18px;text-decoration:none;background:var(--bordo);color:var(--creme)}
+.bt:hover{background:#5d1f2d}
+.bt.leve{background:none;color:var(--tinta);box-shadow:inset 0 0 0 2px var(--bordo)}.bt.leve:hover{background:#762b3b1f}
+.botoes{display:flex;flex-wrap:wrap;gap:12px;margin-top:30px}
+
+.topo{background:var(--rose);padding-top:20px;padding-bottom:clamp(64px,7vw,100px)}
+.linha{display:flex;align-items:center;justify-content:space-between;gap:16px}
+.logo{font-size:25px;text-decoration:none;display:flex;align-items:center;gap:8px}
+.logo img{width:74px;height:65px}.logo i{font:400 1em/1 Yesteryear,cursive}
+.entrar{font-weight:700;min-height:44px;display:flex;align-items:center;padding:0 6px;text-underline-offset:4px}
+.heroi{display:grid;grid-template-columns:minmax(0,1.02fr) minmax(0,.98fr);gap:clamp(20px,4vw,56px);align-items:center;margin-top:clamp(28px,3vw,40px)}
+.heroi p{font-size:clamp(18px,1.6vw,21px);margin-top:22px;max-width:38ch}
+.sombra{filter:drop-shadow(0 5px 5px #3a111b40)}
+
+
+.duas{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(36px,6vw,84px);align-items:center}
+
+figure{margin:0}
+
+.fim{background:var(--bordo);color:var(--creme);text-align:center;padding-bottom:36px}
+.fim h2{color:var(--creme);max-width:16ch;margin:0 auto}
+.fim .livrinho{width:min(290px,66vw);margin:0 auto 26px}
+.fim .botoes{justify-content:center}
+.fim .bt{background:var(--caramelo);color:var(--tinta)}.fim .bt:hover{background:#dba974}
+.fim .bt.leve{background:none;color:var(--creme);box-shadow:inset 0 0 0 2px var(--creme)}.fim .bt.leve:hover{background:#f3e8d622}
+.pe{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 22px;margin-top:64px;font-size:15px}
+.pe a{min-height:44px;display:inline-flex;align-items:center}
+@media(max-width:860px){
+ .heroi,.duas,.sobre .duas,.perguntas{grid-template-columns:minmax(0,1fr)}
+ .passos{grid-template-columns:repeat(2,minmax(0,1fr));gap:32px 18px}
+ .colagem{max-width:420px}
+ .ficha-bloco .ficha{order:2;margin:20px auto 28px}
+}
+@media(max-width:480px){.topo .bt{width:100%}.passos h3{font-size:19px}.ficha{padding-inline:18px}.ficha table{font-size:15px}.ficha img{right:-6px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;scroll-behavior:auto!important}}
+</style>
+<link rel="stylesheet" href="/clube/indicacoes.css">
+</head>
+<body>
+
+<header class="faixa topo"><div class="dentro">
+  <div class="linha">
+    <a class="logo" href="/clube/"><img src="/clube/marca/mascote-recorte.svg" alt="" width="74" height="65"><span>Clube <i>do</i> Livro</span></a>
+    <a class="entrar" href="/clube-do-livro/">Entrar</a>
+  </div>
+  <div class="heroi">
+    <div>
+      <h1>Calendário literário</h1>
+      <p>Filmes e séries que vieram dos livros, e os lançamentos para esperar este ano.</p>
+    </div>
+    <div class="cartaz" id="proxima"></div>
+  </div>
+</div></header>
+
+<main>
+<section class="faixa"><svg class="rasgo" viewBox="0 0 1400 30" preserveAspectRatio="none" aria-hidden="true"><path d="M0 27L0 9.6L9 5.9L18 3.7L27 3.9L36 1.3L45 5.2L54 3.4L63 2.6L72 3.7L81 9.1L90 7.1L99 12.3L108 9.8L117 11.1L126 15.7L135 12.5L144 9.1L153 7.8L162 6.2L171 7.2L180 11.5L189 12.4L198 11.5L207 11.3L216 11.5L225 9.3L234 6.8L243 7.5L252 6.8L261 6.8L270 10.8L279 9.8L288 6.0L297 11.4L306 10.1L315 9.2L324 8.1L333 13.0L342 14.7L351 18.4L360 13.1L369 13.2L378 14.5L387 17.9L396 15.4L405 15.3L414 12.5L423 11.1L432 8.0L441 12.4L450 15.1L459 14.7L468 17.7L477 12.9L486 8.8L495 10.7L504 15.2L513 17.1L522 20.3L531 18.6L540 14.4L549 15.0L558 18.4L567 19.7L576 16.2L585 15.0L594 14.6L603 12.3L612 12.1L621 16.5L630 18.3L639 16.3L648 14.9L657 12.8L666 13.6L675 13.7L684 14.5L693 17.7L702 20.0L711 19.0L720 21.0L729 18.2L738 18.2L747 20.6L756 14.8L765 16.7L774 20.1L783 17.7L792 20.8L801 15.9L810 11.8L819 11.2L828 10.0L837 14.7L846 11.3L855 13.7L864 10.2L873 8.8L882 6.3L891 4.6L900 2.4L909 0.2L918 2.7L927 1.4L936 3.7L945 8.0L954 12.1L963 11.9L972 12.1L981 14.8L990 17.0L999 15.4L1008 10.7L1017 11.0L1026 14.8L1035 14.3L1044 15.5L1053 19.1L1062 21.7L1071 19.4L1080 16.7L1089 17.1L1098 11.9L1107 8.1L1116 9.0L1125 13.9L1134 14.2L1143 17.7L1152 16.1L1161 14.7L1170 17.2L1179 20.6L1188 23.7L1197 18.2L1206 19.0L1215 19.4L1224 18.9L1233 21.6L1242 22.0L1251 20.8L1260 17.6L1269 15.5L1278 16.9L1287 19.0L1296 16.2L1305 17.3L1314 12.8L1323 14.4L1332 11.7L1341 15.6L1350 10.8L1359 9.8L1368 10.5L1377 13.2L1386 11.1L1395 9.0L1400 27Z" fill="#FBF5EA"/><path d="M0 32L0 15.3L9 16.2L18 17.4L27 14.4L36 10.8L45 11.5L54 15.2L63 20.1L72 20.3L81 19.3L90 15.7L99 13.1L108 15.5L117 11.7L126 11.1L135 12.9L144 13.9L153 16.3L162 18.6L171 17.5L180 14.6L189 11.5L198 16.6L207 20.3L216 19.3L225 15.0L234 17.0L243 13.0L252 10.5L261 10.7L270 11.9L279 14.3L288 18.7L297 21.2L306 18.5L315 19.7L324 22.1L333 25.0L342 25.8L351 27.7L360 24.5L369 19.5L378 20.2L387 21.6L396 25.3L405 20.5L414 22.6L423 19.1L432 20.5L441 21.5L450 17.6L459 18.9L468 22.2L477 19.1L486 22.7L495 26.2L504 21.0L513 23.0L522 26.3L531 27.4L540 25.0L549 20.2L558 16.2L567 15.2L576 15.0L585 17.0L594 18.3L603 19.2L612 23.3L621 21.4L630 17.5L639 21.9L648 20.8L657 23.7L666 27.1L675 25.8L684 23.0L693 20.9L702 20.6L711 16.0L720 17.2L729 14.4L738 11.2L747 10.1L756 13.5L765 11.1L774 8.7L783 12.7L792 9.9L801 11.3L810 10.2L819 15.0L828 19.8L837 22.6L846 22.1L855 17.9L864 19.2L873 22.0L882 18.9L891 22.4L900 24.3L909 26.6L918 25.0L927 21.5L936 16.9L945 17.4L954 14.4L963 10.5L972 8.5L981 12.3L990 11.8L999 16.8L1008 13.2L1017 12.2L1026 10.9L1035 8.6L1044 12.0L1053 11.3L1062 14.8L1071 11.2L1080 13.0L1089 13.3L1098 15.7L1107 14.3L1116 16.3L1125 13.7L1134 11.5L1143 9.7L1152 7.8L1161 9.8L1170 7.7L1179 9.5L1188 9.0L1197 9.7L1206 12.9L1215 9.8L1224 8.6L1233 9.3L1242 11.5L1251 14.5L1260 14.8L1269 18.7L1278 21.9L1287 19.0L1296 16.8L1305 15.3L1314 16.7L1323 14.1L1332 13.8L1341 15.4L1350 18.9L1359 18.3L1368 20.6L1377 18.2L1386 17.7L1395 20.8L1400 32Z" fill="#F3E8D6"/></svg><div class="dentro">
+  <div class="filtros" id="filtros" role="group" aria-label="O que mostrar"><button class="mini" type="button" data-f="" aria-pressed="true">Tudo</button><button class="mini" type="button" data-f="tela" aria-pressed="false">Filmes e séries</button><button class="mini" type="button" data-f="livro" aria-pressed="false">Livros novos</button></div>
+  <div id="agenda"></div>
+  <p class="aviso-data">As datas podem mudar.</p>
+</div></section>
+
+<section class="faixa telas"><svg class="rasgo" viewBox="0 0 1400 30" preserveAspectRatio="none" aria-hidden="true"><path d="M0 27L0 10.9L9 15.1L18 18.9L27 13.8L36 16.1L45 18.4L54 16.5L63 14.6L72 15.1L81 17.2L90 16.6L99 13.8L108 15.2L117 13.0L126 14.9L135 13.6L144 9.6L153 12.5L162 15.1L171 13.8L180 10.6L189 9.2L198 8.6L207 11.6L216 15.0L225 10.3L234 7.8L243 10.9L252 10.0L261 9.8L270 13.6L279 17.3L288 16.5L297 19.6L306 15.2L315 17.4L324 19.5L333 21.8L342 16.5L351 15.6L360 16.8L369 15.3L378 11.7L387 7.9L396 5.1L405 5.7L414 4.4L423 6.0L432 4.1L441 1.6L450 5.5L459 3.8L468 4.1L477 8.1L486 12.5L495 16.2L504 13.0L513 11.9L522 15.0L531 14.3L540 11.3L549 9.5L558 13.9L567 18.1L576 18.3L585 21.6L594 18.1L603 19.4L612 21.3L621 22.7L630 24.4L639 26.5L648 20.8L657 19.3L666 14.4L675 15.9L684 11.0L693 15.3L702 15.6L711 14.9L720 16.2L729 11.4L738 14.9L747 12.0L756 11.6L765 13.7L774 16.2L783 18.2L792 16.0L801 16.5L810 17.5L819 12.9L828 10.2L837 8.5L846 6.0L855 5.3L864 5.3L873 8.6L882 12.1L891 13.2L900 16.8L909 16.7L918 17.7L927 20.3L936 20.9L945 18.5L954 19.4L963 21.5L972 19.7L981 15.3L990 12.8L999 11.4L1008 14.2L1017 11.1L1026 11.5L1035 7.3L1044 7.5L1053 6.5L1062 8.2L1071 10.3L1080 6.6L1089 6.9L1098 5.3L1107 4.0L1116 7.8L1125 6.3L1134 5.4L1143 9.6L1152 13.8L1161 13.5L1170 16.0L1179 15.2L1188 12.0L1197 8.1L1206 11.7L1215 15.7L1224 18.2L1233 18.1L1242 13.7L1251 9.3L1260 8.2L1269 6.2L1278 6.4L1287 7.5L1296 8.3L1305 13.2L1314 11.1L1323 10.4L1332 14.6L1341 17.1L1350 14.1L1359 13.8L1368 15.2L1377 18.9L1386 21.1L1395 21.3L1400 27Z" fill="#FBF5EA"/><path d="M0 32L0 14.4L9 16.3L18 15.7L27 19.7L36 20.1L45 22.8L54 22.2L63 21.6L72 19.0L81 20.3L90 20.9L99 20.8L108 20.0L117 15.7L126 20.1L135 21.5L144 25.2L153 27.5L162 25.9L171 20.4L180 22.6L189 25.6L198 27.6L207 23.0L216 18.3L225 22.2L234 18.8L243 19.9L252 18.5L261 19.6L270 16.5L279 12.9L288 13.3L297 11.0L306 11.4L315 9.6L324 6.6L333 12.2L342 16.2L351 17.7L360 20.7L369 21.5L378 24.3L387 21.6L396 23.9L405 22.7L414 20.2L423 21.7L432 16.9L441 19.1L450 15.8L459 16.7L468 16.5L477 19.0L486 17.2L495 18.3L504 20.3L513 19.1L522 23.2L531 26.7L540 22.3L549 19.8L558 20.1L567 21.5L576 25.4L585 27.8L594 25.5L603 23.3L612 23.5L621 19.6L630 18.1L639 16.6L648 12.8L657 12.8L666 14.3L675 12.5L684 14.0L693 10.8L702 11.7L711 16.8L720 13.3L729 18.1L738 18.4L747 17.6L756 21.2L765 19.2L774 21.2L783 24.4L792 27.4L801 23.8L810 23.2L819 23.5L828 24.7L837 23.1L846 22.7L855 18.3L864 17.5L873 18.5L882 18.6L891 21.1L900 17.6L909 18.9L918 23.2L927 26.6L936 27.4L945 24.2L954 24.3L963 24.4L972 23.4L981 23.1L990 26.1L999 29.0L1008 23.2L1017 22.2L1026 18.5L1035 20.6L1044 18.9L1053 17.8L1062 18.8L1071 17.3L1080 15.8L1089 12.2L1098 17.3L1107 14.9L1116 16.9L1125 19.5L1134 14.9L1143 19.0L1152 20.3L1161 17.0L1170 14.2L1179 18.7L1188 16.5L1197 20.6L1206 22.8L1215 26.2L1224 26.8L1233 29.1L1242 29.5L1251 25.0L1260 25.8L1269 24.7L1278 25.4L1287 20.9L1296 18.7L1305 16.8L1314 16.8L1323 17.0L1332 19.3L1341 23.0L1350 20.8L1359 16.0L1368 18.2L1377 13.7L1386 13.6L1395 16.6L1400 32Z" fill="#A5A77C"/></svg><div class="dentro">
+  <h2>Já dá para assistir</h2>
+  <ul class="ver" id="paraVer"></ul>
+</div></section>
+
+<section class="faixa" id="leitoras" hidden><svg class="rasgo" viewBox="0 0 1400 30" preserveAspectRatio="none" aria-hidden="true"><path d="M0 27L0 9.6L9 5.9L18 3.7L27 3.9L36 1.3L45 5.2L54 3.4L63 2.6L72 3.7L81 9.1L90 7.1L99 12.3L108 9.8L117 11.1L126 15.7L135 12.5L144 9.1L153 7.8L162 6.2L171 7.2L180 11.5L189 12.4L198 11.5L207 11.3L216 11.5L225 9.3L234 6.8L243 7.5L252 6.8L261 6.8L270 10.8L279 9.8L288 6.0L297 11.4L306 10.1L315 9.2L324 8.1L333 13.0L342 14.7L351 18.4L360 13.1L369 13.2L378 14.5L387 17.9L396 15.4L405 15.3L414 12.5L423 11.1L432 8.0L441 12.4L450 15.1L459 14.7L468 17.7L477 12.9L486 8.8L495 10.7L504 15.2L513 17.1L522 20.3L531 18.6L540 14.4L549 15.0L558 18.4L567 19.7L576 16.2L585 15.0L594 14.6L603 12.3L612 12.1L621 16.5L630 18.3L639 16.3L648 14.9L657 12.8L666 13.6L675 13.7L684 14.5L693 17.7L702 20.0L711 19.0L720 21.0L729 18.2L738 18.2L747 20.6L756 14.8L765 16.7L774 20.1L783 17.7L792 20.8L801 15.9L810 11.8L819 11.2L828 10.0L837 14.7L846 11.3L855 13.7L864 10.2L873 8.8L882 6.3L891 4.6L900 2.4L909 0.2L918 2.7L927 1.4L936 3.7L945 8.0L954 12.1L963 11.9L972 12.1L981 14.8L990 17.0L999 15.4L1008 10.7L1017 11.0L1026 14.8L1035 14.3L1044 15.5L1053 19.1L1062 21.7L1071 19.4L1080 16.7L1089 17.1L1098 11.9L1107 8.1L1116 9.0L1125 13.9L1134 14.2L1143 17.7L1152 16.1L1161 14.7L1170 17.2L1179 20.6L1188 23.7L1197 18.2L1206 19.0L1215 19.4L1224 18.9L1233 21.6L1242 22.0L1251 20.8L1260 17.6L1269 15.5L1278 16.9L1287 19.0L1296 16.2L1305 17.3L1314 12.8L1323 14.4L1332 11.7L1341 15.6L1350 10.8L1359 9.8L1368 10.5L1377 13.2L1386 11.1L1395 9.0L1400 27Z" fill="#FBF5EA"/><path d="M0 32L0 15.3L9 16.2L18 17.4L27 14.4L36 10.8L45 11.5L54 15.2L63 20.1L72 20.3L81 19.3L90 15.7L99 13.1L108 15.5L117 11.7L126 11.1L135 12.9L144 13.9L153 16.3L162 18.6L171 17.5L180 14.6L189 11.5L198 16.6L207 20.3L216 19.3L225 15.0L234 17.0L243 13.0L252 10.5L261 10.7L270 11.9L279 14.3L288 18.7L297 21.2L306 18.5L315 19.7L324 22.1L333 25.0L342 25.8L351 27.7L360 24.5L369 19.5L378 20.2L387 21.6L396 25.3L405 20.5L414 22.6L423 19.1L432 20.5L441 21.5L450 17.6L459 18.9L468 22.2L477 19.1L486 22.7L495 26.2L504 21.0L513 23.0L522 26.3L531 27.4L540 25.0L549 20.2L558 16.2L567 15.2L576 15.0L585 17.0L594 18.3L603 19.2L612 23.3L621 21.4L630 17.5L639 21.9L648 20.8L657 23.7L666 27.1L675 25.8L684 23.0L693 20.9L702 20.6L711 16.0L720 17.2L729 14.4L738 11.2L747 10.1L756 13.5L765 11.1L774 8.7L783 12.7L792 9.9L801 11.3L810 10.2L819 15.0L828 19.8L837 22.6L846 22.1L855 17.9L864 19.2L873 22.0L882 18.9L891 22.4L900 24.3L909 26.6L918 25.0L927 21.5L936 16.9L945 17.4L954 14.4L963 10.5L972 8.5L981 12.3L990 11.8L999 16.8L1008 13.2L1017 12.2L1026 10.9L1035 8.6L1044 12.0L1053 11.3L1062 14.8L1071 11.2L1080 13.0L1089 13.3L1098 15.7L1107 14.3L1116 16.3L1125 13.7L1134 11.5L1143 9.7L1152 7.8L1161 9.8L1170 7.7L1179 9.5L1188 9.0L1197 9.7L1206 12.9L1215 9.8L1224 8.6L1233 9.3L1242 11.5L1251 14.5L1260 14.8L1269 18.7L1278 21.9L1287 19.0L1296 16.8L1305 15.3L1314 16.7L1323 14.1L1332 13.8L1341 15.4L1350 18.9L1359 18.3L1368 20.6L1377 18.2L1386 17.7L1395 20.8L1400 32Z" fill="#F3E8D6"/></svg><div class="dentro">
+  <h2>O que as leitoras estão achando</h2>
+  <ul class="opinioes" id="opinioes"></ul>
+  <div class="botoes"><a class="bt leve" href="/clube-do-livro/#comunidade">Ver a comunidade</a></div>
+</div></section>
+</main>
+
+<footer class="faixa fim"><svg class="rasgo" viewBox="0 0 1400 30" preserveAspectRatio="none" aria-hidden="true"><path d="M0 27L0 12.1L9 8.0L18 10.8L27 8.9L36 8.8L45 11.7L54 10.5L63 13.9L72 10.9L81 14.0L90 12.5L99 14.8L108 17.9L117 16.9L126 17.2L135 15.1L144 12.4L153 11.0L162 12.7L171 16.2L180 11.2L189 15.5L198 17.3L207 16.9L216 13.0L225 12.7L234 13.3L243 9.5L252 9.0L261 5.3L270 10.8L279 14.9L288 12.8L297 13.9L306 11.1L315 13.5L324 12.5L333 12.0L342 9.2L351 10.7L360 10.9L369 14.8L378 15.9L387 18.7L396 19.4L405 21.1L414 20.3L423 18.2L432 21.0L441 22.4L450 16.3L459 14.6L468 18.3L477 13.5L486 13.9L495 18.0L504 21.5L513 23.8L522 25.0L531 21.7L540 19.5L549 17.9L558 21.0L567 22.1L576 16.7L585 13.9L594 11.9L603 13.4L612 12.3L621 13.0L630 12.8L639 14.1L648 13.9L657 14.1L666 15.5L675 14.5L684 16.9L693 13.7L702 14.7L711 12.7L720 11.1L729 11.1L738 9.3L747 8.8L756 6.6L765 8.1L774 12.6L783 15.0L792 13.9L801 12.0L810 9.1L819 9.3L828 8.8L837 7.7L846 5.7L855 3.4L864 0.9L873 6.2L882 3.7L891 1.7L900 5.5L909 3.1L918 2.5L927 8.4L936 7.5L945 12.5L954 16.6L963 13.1L972 9.4L981 9.7L990 12.0L999 14.0L1008 14.6L1017 13.5L1026 15.1L1035 15.5L1044 15.9L1053 11.0L1062 7.5L1071 5.2L1080 3.5L1089 3.0L1098 2.0L1107 3.7L1116 7.5L1125 5.9L1134 8.4L1143 8.1L1152 5.3L1161 9.8L1170 14.2L1179 14.3L1188 11.7L1197 10.2L1206 12.3L1215 10.9L1224 12.0L1233 11.1L1242 13.7L1251 14.0L1260 12.2L1269 14.4L1278 12.2L1287 11.9L1296 14.6L1305 13.2L1314 9.9L1323 6.0L1332 3.2L1341 6.6L1350 5.6L1359 7.4L1368 6.3L1377 4.6L1386 8.4L1395 9.0L1400 27Z" fill="#FBF5EA"/><path d="M0 32L0 19.0L9 17.6L18 18.4L27 18.4L36 21.1L45 22.3L54 25.4L63 21.9L72 18.6L81 20.6L90 19.2L99 18.0L108 21.3L117 23.6L126 23.8L135 19.7L144 15.5L153 18.8L162 20.4L171 18.9L180 19.2L189 18.6L198 15.2L207 17.0L216 18.7L225 16.8L234 18.4L243 21.7L252 18.8L261 22.5L270 24.8L279 19.9L288 16.4L297 18.4L306 14.8L315 18.6L324 18.8L333 15.9L342 20.6L351 17.7L360 14.4L369 12.6L378 14.8L387 13.5L396 13.7L405 17.9L414 18.1L423 17.2L432 13.5L441 14.0L450 12.8L459 17.1L468 17.5L477 14.3L486 10.8L495 11.0L504 10.4L513 8.0L522 6.3L531 8.0L540 12.8L549 12.7L558 9.5L567 10.4L576 13.4L585 11.0L594 15.7L603 15.7L612 17.6L621 21.9L630 19.3L639 17.9L648 18.1L657 17.1L666 13.8L675 11.3L684 11.7L693 13.7L702 12.0L711 8.7L720 11.8L729 11.2L738 14.4L747 13.5L756 18.2L765 19.6L774 20.8L783 17.9L792 16.5L801 18.7L810 14.3L819 13.5L828 10.5L837 13.9L846 16.0L855 19.5L864 18.8L873 20.8L882 22.2L891 21.3L900 20.6L909 17.9L918 17.8L927 16.7L936 18.2L945 20.8L954 19.4L963 14.9L972 12.8L981 17.1L990 15.1L999 11.3L1008 15.6L1017 12.8L1026 14.9L1035 13.5L1044 15.0L1053 18.5L1062 15.3L1071 15.0L1080 12.3L1089 15.2L1098 19.8L1107 15.6L1116 14.0L1125 10.2L1134 13.2L1143 16.2L1152 14.4L1161 12.4L1170 17.8L1179 21.7L1188 21.1L1197 19.9L1206 18.8L1215 15.1L1224 19.8L1233 19.1L1242 19.5L1251 15.0L1260 16.0L1269 12.4L1278 13.1L1287 11.8L1296 10.1L1305 13.7L1314 11.9L1323 17.1L1332 16.4L1341 13.9L1350 13.3L1359 15.3L1368 12.8L1377 14.0L1386 15.9L1395 19.5L1400 32Z" fill="#762B3B"/></svg><div class="dentro">
+  <img class="livrinho" src="/clube/marca/mascote-recorte.svg" alt="" loading="lazy">
+  <h2>Quer saber o que o meu clube vai ler?</h2>
+  <div class="botoes"><a class="bt" href="/clube/#livros">Ver os 12 livros</a><a class="bt leve" href="/clube-do-livro/#clube">Criar meu clube</a></div>
+  <div class="pe"><a href="/clube/">Clube do Livro</a><a href="https://www.instagram.com/nielly.pinheiro/" target="_blank" rel="noopener">Instagram da Nielly</a><a href="/clube-do-livro/privacidade.html">Privacidade</a></div>
+</div></footer>
+
+<script src="/clube/indicacoes.js"></script>
+</body>
+</html>

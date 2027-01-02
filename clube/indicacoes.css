@@ -1,0 +1,73 @@
+/* Indicações do clube e calendário literário */
+.mini{font:700 15px/1.2 Figtree,system-ui,sans-serif;min-height:44px;padding:8px 16px;border:0;border-radius:999px;cursor:pointer;background:none;color:var(--tinta);box-shadow:inset 0 0 0 2px var(--bordo)}
+.mini:hover{background:#762b3b1f}
+button.bt{border:0;cursor:pointer;font-family:inherit}
+.miudo{font-size:14px}
+
+#alerta{background:var(--bordo);color:var(--creme);text-align:center}
+#alerta a{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:0 10px;min-height:48px;padding:9px 20px;text-decoration:none;line-height:1.3}
+#alerta span{text-decoration:underline;text-underline-offset:4px}
+
+.livros{background:var(--rose)}
+.livros .intro{margin-top:16px;font-size:19px;max-width:44ch}
+.nossos{list-style:none;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:36px 22px;margin-top:40px}
+.nossos li{display:flex;flex-direction:column;align-items:flex-start}
+.capinha{position:relative;width:100%;aspect-ratio:2/3;overflow:hidden;border-radius:3px 7px 7px 3px;background:var(--bordo);box-shadow:0 9px 16px #3a111b40}
+.capinha span{position:absolute;inset:0;padding:18px 14px;color:var(--creme);font:400 18px/1.15 Caprasimo,Georgia,serif}
+.capinha img{position:relative;width:100%;height:100%;object-fit:cover}
+.nossos b{margin-top:14px;line-height:1.25}
+.nossos small{font-size:15px;line-height:1.3;margin:3px 0 12px}
+.nossos .mini{margin-top:auto}
+
+.cartaz{position:relative;background:var(--papel);padding:34px 30px 32px;transform:rotate(1.6deg);box-shadow:0 14px 30px #3a111b38;max-width:440px;width:100%;margin:auto}
+.cartaz::before{content:"";position:absolute;left:50%;top:-15px;width:116px;height:32px;transform:translateX(-50%) rotate(-2deg);background:repeating-linear-gradient(90deg,#762b3b55 0 8px,#0000 8px 16px),repeating-linear-gradient(0deg,#762b3b55 0 8px,#0000 8px 16px),#F3E8D6e0}
+.topo .cartaz p{margin:0;font-size:18px}
+.cartaz h2{font-size:clamp(28px,3vw,36px);margin:6px 0 10px}
+.topo .cartaz .conta{font:400 30px/1 Caprasimo,Georgia,serif;color:var(--bordo);margin:12px 0 0}
+.conta b{font-size:clamp(64px,8vw,92px);font-weight:400;letter-spacing:-.02em}
+.cartaz .bt{margin-top:22px}
+.olho{font-weight:600;font-size:15px}
+.olho strong{color:var(--bordo)}
+
+.filtros{display:flex;flex-wrap:wrap;gap:10px}
+.filtros [aria-pressed=true]{background:var(--bordo);color:var(--creme)}
+#agenda section{margin-top:52px}
+#agenda h2{font-size:clamp(28px,3.2vw,40px)}
+.agenda{list-style:none;margin-top:18px}
+.agenda li{display:grid;grid-template-columns:76px minmax(0,1fr) auto;gap:6px 24px;align-items:center;padding:20px 0;border-top:2px solid #762b3b40}
+.folha{background:var(--papel);text-align:center;border-radius:5px;overflow:hidden;box-shadow:0 4px 9px #3a111b2e;color:var(--bordo)}
+.folha span{display:block;background:var(--salvia);color:var(--tinta);font-weight:700;font-size:15px;line-height:1;padding:7px 0 6px}
+.folha b{display:block;font:400 34px/1 Caprasimo,Georgia,serif;padding:10px 0 12px}
+.logo-mais .folha span{background:var(--bordo);color:var(--creme)}
+.dados h3{margin:3px 0 4px}
+.dados p,.ver p,.opinioes p{font-size:16px}
+.lido{font-weight:700;color:var(--bordo)}
+.acao{display:flex;gap:10px}
+.aviso-data{margin-top:30px;font-size:16px}
+
+.telas{background:var(--salvia)}
+.ver,.opinioes{list-style:none;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:22px;margin-top:36px}
+.ver li,.opinioes li{background:var(--papel);padding:22px 20px;display:flex;flex-direction:column;align-items:flex-start;gap:6px;box-shadow:0 6px 14px #3a111b26}
+.ver .mini{margin-top:auto}
+.ver li>p:last-of-type{margin-bottom:12px}
+.opinioes{grid-template-columns:repeat(3,minmax(0,1fr))}
+.opinioes p{overflow-wrap:anywhere}
+.estrelas{color:var(--bordo);letter-spacing:2px}
+.opinioes small{font-size:15px;font-weight:700;margin-top:auto}
+
+#ondeComprar{margin:auto;width:420px;max-width:calc(100% - 24px);max-height:90vh;overflow:auto;border:0;border-radius:18px;padding:26px 22px;background:var(--papel);color:var(--tinta)}
+#ondeComprar::backdrop{background:#3a111bc4}
+#ondeComprar h2{font-size:28px;overflow-wrap:anywhere}
+#ondeComprar h3{margin:22px 0 12px}
+#ondeComprar .bt{width:100%;margin-bottom:10px}
+#ondeComprar .miudo{margin:6px 0 14px}
+
+@media(max-width:1000px){.nossos{grid-template-columns:repeat(4,minmax(0,1fr))}.ver{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:700px){
+ .nossos{grid-template-columns:repeat(2,minmax(0,1fr));gap:32px 18px}
+ .agenda li{grid-template-columns:64px minmax(0,1fr);gap:12px 16px;align-items:start}
+ .acao{grid-column:2;flex-wrap:wrap}
+ .opinioes{grid-template-columns:minmax(0,1fr)}
+ .cartaz{margin-top:14px}
+}
+@media(max-width:480px){.ver{grid-template-columns:minmax(0,1fr)}}
