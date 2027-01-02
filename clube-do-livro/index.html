@@ -86,7 +86,6 @@ button{cursor:pointer;border:0}
 .tira{position:absolute;right:6px;top:6px;width:44px;height:44px;border-radius:50%;background:#fff;font-size:20px;line-height:1;color:var(--vinho);box-shadow:0 2px 6px #0004}
 .preco{margin-top:auto;min-height:44px;border-radius:10px;background:var(--rosa);font-weight:700;font-size:14px;padding:6px 10px;width:100%}
 .preco:hover{background:#DDB8AF}
-.preco.tem{background:var(--sol)}
 
 #ano{background:var(--vinho);color:#fff}
 #ano .titulo p,#ano .autor{color:#EBD3CC}
@@ -118,23 +117,17 @@ footer{font-size:14px;color:var(--suave)}
 .barra .bt{flex:none}
 
 dialog{border:0;padding:0;color:var(--tinta)}
-#precos{width:min(540px,calc(100vw - 24px));border-radius:18px;padding:22px;max-height:90vh;overflow:auto}
+#precos,#ml{width:min(540px,calc(100vw - 24px));border-radius:18px;padding:22px;max-height:90vh;overflow:auto}
 dialog::backdrop{background:#3a111bc4}
 .cab{display:flex;gap:16px;margin-bottom:14px}
 .cab .capa{width:74px;flex:none}.cab .feita{padding:8px 6px 6px 14px}.cab .feita b{font-size:10px}.cab .feita span{display:none}
 .cab h2{font-size:24px}
-.loja{display:grid;grid-template-columns:minmax(0,1fr) 124px;gap:10px;align-items:center;padding:8px 0;border-top:1px solid #DFC9B2}
-.loja a{color:var(--cereja);font-weight:700;min-height:44px;display:flex;flex-direction:column;justify-content:center;line-height:1.25}
-.loja small{font-weight:400;color:var(--suave);font-size:13px}
-.loja .verla{justify-content:center;align-items:center;background:var(--rosa);border-radius:10px;height:46px;text-decoration:none}
+.lojas{display:grid;gap:10px}.lojas .bt{width:100%}
+#precos h3{margin:20px 0 12px;font-size:18px}
 .declara{color:var(--suave);font-size:13px;margin:10px 0}
-.valor{display:flex;align-items:center;gap:6px;border:2px solid #D3AFA5;border-radius:10px;padding:0 10px;height:46px}
-.valor input{border:0;width:100%;height:100%;outline:0;background:none;font-size:16px}
-.valor:focus-within{border-color:#1463d8}
-.loja.melhor{background:var(--sol);margin-inline:-10px;padding-inline:10px;border-radius:12px;border-color:transparent}
-.loja.melhor a,.loja.melhor small{color:var(--tinta)}
-.loja.melhor .valor{background:#fff;border-color:#fff}
 .google{width:100%;margin-bottom:14px}
+#ml .google{text-align:center}#ml h3{margin:20px 0 4px;font-size:18px}
+.preco.ml{margin-top:6px}
 .dica{font-size:15px;color:var(--suave);margin-bottom:14px}
 #gira{width:100vw;height:100dvh;max-width:none;max-height:none;background:var(--cereja);color:#fff;text-align:center}
 #gira[open]{display:grid;place-content:center;justify-items:center;gap:20px}
@@ -272,7 +265,7 @@ footer a{color:var(--cereja)}
 </div></section>
 
 <section class="faixa so-sorteio" id="lista"><div class="dentro">
-  <div class="titulo"><h2>Livros do clube</h2><p id="listaResumo"></p></div>
+  <div class="titulo"><h2>Livros do clube</h2></div>
   <div class="grade" id="livros"></div>
   <div class="acoes"><button class="bt" data-vai="clube">Criar clube com código</button><button class="bt leve" id="link2">Copiar link da lista</button></div>
   <button class="fio" id="ajustaSerie" style="margin-top:14px">Ajustar livros em série</button>
@@ -282,7 +275,8 @@ footer a{color:var(--cereja)}
 
 <div class="barra so-sorteio"><div class="dentro"><p id="status" role="status"></p><button class="bt" id="sortear">Sortear</button></div></div>
 
-<dialog id="precos" aria-label="Preços do livro"></dialog>
+<dialog id="precos" aria-label="Onde encontrar o livro"></dialog>
+<dialog id="ml" aria-label="Comprar no Mercado Livre"></dialog>
 <dialog id="serie" aria-label="Ordem da série"></dialog>
 <dialog id="opiniao" aria-label="Sua opinião sobre o livro"></dialog>
 <dialog id="conta-caixa" aria-label="Sua conta"></dialog>
@@ -301,16 +295,27 @@ const AVISO = "Como associada da Amazon, ganho com compras qualificadas.";
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const reais = n => n.toLocaleString("pt-BR", {style:"currency", currency:"BRL"});
 const semAcento = s => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
 const CORES = ["#762B3B","#6A6D43","#96602C","#A35E58","#4A2A3A","#5F5A3A"];
 const LOJAS = [
-  ["Amazon", "Livro novo e Kindle", q => "https://www.amazon.com.br/s?i=stripbooks&k=" + q + (AMAZON_TAG ? "&tag=" + AMAZON_TAG : "")],
-  ["Estante Virtual", "Novos e usados de sebos", q => "https://www.estantevirtual.com.br/busca?q=" + q],
-  ["Mercado Livre", "Novos e usados", q => "https://lista.mercadolivre.com.br/livro-" + semAcento(decodeURIComponent(q)).replace(/[^a-z0-9]+/g, "-")],
-  ["Magazine Luiza", "Livro novo", q => "https://www.magazineluiza.com.br/busca/" + q + "/"],
-  ["Buscapé", "Compara várias lojas", q => "https://www.buscape.com.br/search?q=" + q],
+  ["Amazon", q => "https://www.amazon.com.br/s?i=stripbooks&k=" + q + (AMAZON_TAG ? "&tag=" + AMAZON_TAG : "")],
+  ["Estante Virtual", q => "https://www.estantevirtual.com.br/busca?q=" + q],
+  ["Mercado Livre", q => "https://lista.mercadolivre.com.br/livro-" + semAcento(decodeURIComponent(q)).replace(/[^a-z0-9]+/g, "-")],
+  ["Magazine Luiza", q => "https://www.magazineluiza.com.br/busca/" + q + "/"],
+  ["Buscapé", q => "https://www.buscape.com.br/search?q=" + q],
 ];
+
+// Links de afiliada da Nielly no Mercado Livre, gerados no painel dela. Não mudar o endereço: o programa proíbe editar o link.
+// Ficam fora da janela de preços porque o programa proíbe publicidade comparando lojas.
+const ML_LIVROS = "https://meli.la/2nTaEaW", ML_CUPONS = "https://www.mercadolivre.com.br/cupons";
+const ML = [
+  ["amor em roma", "adams", "1BDL6fi"], ["para sempre seu", "jimenez", "24ZNBJS"], ["caraval", "garber", "2L9D76w"],
+  ["a noiva do capitao", "dare", "2hE9oZx"], ["orgulho e preconceito", "austen", "2iPURMU"], ["o massacre da familia hope", "sager", "2XrH5P2"],
+  ["melhor do que nos filmes", "painter", "2nUSiMg"], ["o segredo da empregada", "mcfadden", "1CAsYEc"], ["a empregada", "mcfadden", "2PiNKbF"],
+  ["sussurro", "fitzpatrick", "2tvpZM7"], ["a rainha vermelha", "aveyard", "2UYhXur"], ["no rastro da mentira", "tintera", "2WejCNW"],
+];
+const tituloCurto = l => l.titulo.replace(/\s*[(:].*$/, "").trim() || l.titulo;
+const linkML = l => { const t = semAcento(tituloCurto(l)), a = semAcento(l.autor || ""), x = ML.find(m => m[0] === t && a.includes(m[1])); return x && "https://meli.la/" + x[2]; };
 
 /* ---------- dados ---------- */
 const agora = new Date();
@@ -329,8 +334,6 @@ const nomeMes = (inicio, i) => {
   const [a, m] = inicio.split("-").map(Number), dt = new Date(a, m - 1 + i, 1);
   return [dt.toLocaleDateString("pt-BR", {month:"long"}), dt.getFullYear()];
 };
-// Regra da Amazon: preço dela só pode aparecer se vier da própria API. Por isso ela fica fora das anotações.
-const melhor = l => Object.entries(l.precos || {}).filter(([n]) => n !== "Amazon").sort((a, b) => a[1] - b[1])[0];
 
 let tempoAviso;
 function avisar(t) { $("aviso").textContent = t; $("aviso").hidden = false; clearTimeout(tempoAviso); tempoAviso = setTimeout(() => $("aviso").hidden = true, 3200); }
@@ -405,11 +408,8 @@ function globo(k, dentro = d.livros) {
   <path d="M92 130 Q116 66 180 46" stroke="#fff" stroke-width="12" stroke-linecap="round" fill="none" opacity=".65"/>
   <path d="M376 180h24v52" stroke="#A8743D" stroke-width="12" stroke-linecap="round" stroke-linejoin="round" fill="none"/><circle cx="400" cy="240" r="14" fill="#fff"/></svg>`;
 }
-function botaoPreco(l) {
-  const m = melhor(l);
-  return `<button class="preco ${m ? "tem" : ""}" data-preco="${l.id}">${m ? reais(m[1]) + " · " + esc(m[0]) : "Ver preços"}</button>`;
-}
-const fichaLivro = l => `<h3>${esc(l.titulo)}</h3><p class="autor">${esc(l.autor)}</p>${botaoMedia(l)}${botaoPreco(l)}<label class="lido"><input type="checkbox" data-comprado="${l.id}" ${l.comprado ? "checked" : ""}> Já comprei</label><div data-avalia="${l.id}">${avaliacao(l)}</div>`;
+const botaoPreco = l => `<button class="preco" data-preco="${l.id}">Ver preços</button>`;
+const fichaLivro = l => `<h3>${esc(l.titulo)}</h3><p class="autor">${esc(l.autor)}</p>${botaoMedia(l)}${botaoPreco(l)}<button class="preco ml" data-ml="${l.id}">Mercado Livre e cupons</button><label class="lido"><input type="checkbox" data-comprado="${l.id}" ${l.comprado ? "checked" : ""}> Já comprei</label><div data-avalia="${l.id}">${avaliacao(l)}</div>`;
 const estrelas = l => `<div class="estrelas" role="group" aria-label="Sua nota para ${esc(l.titulo)}">${[1,2,3,4,5].map(n => `<button data-nota="${l.id},${n}" aria-pressed="${n === l.nota}" aria-label="${n} ${n === 1 ? "estrela" : "estrelas"}">${n <= (l.nota || 0) ? "★" : "☆"}</button>`).join("")}</div>`;
 const avaliacao = l => estrelas(l) + `<button class="opina ${l.opiniao ? "tem" : ""}" data-opina="${l.id}" aria-label="${l.opiniao ? "Editar" : "Escrever"} opinião sobre ${esc(l.titulo)}">${l.opiniao ? "“" + esc(l.opiniao) + "”" : "Escrever opinião"}</button>`;
 
@@ -425,8 +425,6 @@ function pintar() {
 
   $("livros").innerHTML = d.livros.map(l => `<article class="livro"><div class="capa">${capa(l)}<button class="tira" data-tira="${l.id}" aria-label="Tirar ${esc(l.titulo)}">×</button></div>${fichaLivro(l)}${botaoSerie(l)}</article>`).join("")
     + Array.from({length: Math.max(0, t - n)}, (_, i) => `<div class="vaga">${n + i + 1}</div>`).join("");
-  const comPreco = d.livros.map(melhor).filter(Boolean);
-  $("listaResumo").textContent = comPreco.length ? `Melhores preços anotados: ${reais(comPreco.reduce((s, m) => s + m[1], 0))} em ${comPreco.length} ${comPreco.length === 1 ? "livro" : "livros"}` : "";
 
   const falta = t - n;
   $("status").textContent = d.sorteio ? "Sorteio feito!" : n === 0 ? "Adicione o primeiro livro" : falta > 0 ? `${n} de ${t} livros. ${falta === 1 ? "Falta 1" : "Faltam " + falta}.` : falta < 0 ? `${n} livros na lista, ${t} serão sorteados` : `${n} livros prontos para o sorteio`;
@@ -503,27 +501,34 @@ function ligarBusca(campo, caixa, escolher, semCapa) {
 }
 
 /* ---------- preços ---------- */
-const lerValor = t => { t = t.replace(/[^\d.,]/g, ""); if (t.includes(",")) t = t.replace(/\./g, "").replace(",", "."); const n = parseFloat(t); return n > 0 ? n : null; };
-let aberto;
 function abrirPrecos(id) {
-  const l = aberto = livro(id); if (!l) return;
-  const q = encodeURIComponent((l.titulo.replace(/\s*[(:].*$/, "") + " " + l.autor).trim());
+  const l = livro(id); if (!l) return;
+  const q = encodeURIComponent((tituloCurto(l) + " " + l.autor).trim());
   $("precos").innerHTML = `<div class="cab"><div class="capa">${capa(l)}</div><div><h2>${esc(l.titulo)}</h2><p class="autor">${esc(l.autor)}</p></div></div>
-  <p class="dica">Abra as lojas e veja o valor com frete. Anote os preços das lojas com campo: o menor anotado fica marcado. O da Amazon você confere no site dela.${l.ebook ? ` Para comparar: o e-book custava ${reais(l.ebook)} na Apple Books quando você adicionou.` : ""}</p>`
-  + `<a class="bt google" href="https://www.google.com/search?udm=28&hl=pt-BR&gl=br&q=${encodeURIComponent("livro ")}${q}" target="_blank" rel="noopener">Ver lojas e preços no Google ↗</a>`
-  + LOJAS.map(([n, s, u], i) => `<div class="loja" data-loja="${n}"><a href="${u(q)}" target="_blank" rel="noopener${n === "Amazon" && AMAZON_TAG ? " sponsored" : ""}">${n} ↗<small>${s}</small></a>${n === "Amazon" ? `<a class="verla" href="${u(q)}" target="_blank" rel="noopener${AMAZON_TAG ? " sponsored" : ""}">Ver preço</a>` : `<div class="valor">R$<input id="valor${i}" inputmode="decimal" placeholder="0,00" aria-label="Preço em ${n}" value="${l.precos[n] ? l.precos[n].toFixed(2).replace(".", ",") : ""}"></div>`}</div>`).join("")
-  + (AMAZON_TAG ? `<p class="declara">${AVISO}</p>` : "")
-  + `<div class="acoes" style="margin-top:16px"><button class="bt" data-fecha>Pronto</button></div>`;
-  marcar(); $("precos").showModal();
+  <h3>Encontre o seu livro em</h3>
+  <div class="lojas">${LOJAS.map(([n, u]) => `<a class="bt leve" href="${u(q)}" target="_blank" rel="noopener${n === "Amazon" && AMAZON_TAG ? " sponsored" : ""}">${n}</a>`).join("")}</div>
+  ${AMAZON_TAG ? `<p class="declara">${AVISO}</p>` : ""}<div class="acoes" style="margin-top:16px"><button class="bt" data-fecha>Pronto</button></div>`;
+  $("precos").showModal();
 }
-function marcar() { const m = melhor(aberto); document.querySelectorAll(".loja").forEach(x => x.classList.toggle("melhor", m?.[0] === x.dataset.loja)); }
-$("precos").addEventListener("input", e => {
-  const n = e.target.closest(".loja").dataset.loja, v = lerValor(e.target.value);
-  if (v) aberto.precos[n] = v; else delete aberto.precos[n];
-  marcar(); lembrar(aberto); salvar();
-});
-$("precos").addEventListener("close", () => { pintar(); document.querySelectorAll(`[data-preco="${aberto.id}"]`).forEach(b => { if (b.classList.contains("preco")) b.outerHTML = botaoPreco(aberto); }); });
 $("precos").addEventListener("click", e => { if (e.target === $("precos") || e.target.closest("[data-fecha]")) $("precos").close(); });
+
+/* ---------- Mercado Livre e cupons ---------- */
+document.addEventListener("click", e => {
+  const b = e.target.closest("[data-ml]"), l = b && livro(b.dataset.ml); if (!l) return;
+  const u = linkML(l), nome = esc(tituloCurto(l));
+  $("ml").innerHTML = `<div class="cab"><div class="capa">${capa(l)}</div><div><h2>${esc(l.titulo)}</h2><p class="autor">${esc(l.autor)}</p></div></div>
+  ${u ? `<a class="bt google" href="${u}" target="_blank" rel="noopener sponsored">Comprar no Mercado Livre ↗</a><p class="dica">Este livro aparece em destaque. Toque em “Ir para produto” para ver o preço e o frete.</p>`
+    : `<a class="bt google" href="${ML_LIVROS}" data-copia="${esc((tituloCurto(l) + " " + (l.autor || "")).trim())}" target="_blank" rel="noopener sponsored">Procurar no Mercado Livre ↗</a><p class="dica">O nome do livro é copiado para você. Quando a loja abrir, cole na busca de lá para achar “${nome}”.</p>`}
+  <h3>Cupom de desconto</h3><p class="dica">Os cupons mudam sempre e nem todo livro aceita. Ative o que servir para o seu livro e depois volte aqui para abrir a loja.</p>
+  <a class="bt leve google" href="${ML_CUPONS}" target="_blank" rel="noopener">Ver cupons do Mercado Livre ↗</a>
+  <p class="declara">Publicidade. Link de afiliada: o Clube do Livro pode ganhar comissão se você comprar por ele.</p>
+  <div class="acoes" style="margin-top:16px"><button class="bt" data-fecha>Pronto</button></div>`;
+  $("ml").showModal();
+});
+$("ml").addEventListener("click", e => {
+  const c = e.target.closest("[data-copia]"); if (c) navigator.clipboard?.writeText(c.dataset.copia).catch(() => {});
+  if (e.target === $("ml") || e.target.closest("[data-fecha]")) $("ml").close();
+});
 
 /* ---------- escolher o livro anterior ---------- */
 let naOrdem, listaDaOrdem;
@@ -979,7 +984,7 @@ async function verLivro(chave, quieto) {
   alvo.innerHTML = `<button class="fio" data-vai="comunidade">← Todos os livros</button>
   <div class="fichona"><div class="capa">${capa(l)}</div><div><h2>${esc(l.titulo)}</h2><p class="autor">${esc(l.autor)}</p><p class="media">${textoMedia(n.data) || "Ainda sem notas"}</p>
   <p style="margin-top:18px;font-weight:700">Sua nota</p><div data-avalia="${l.id}">${avaliacao(l)}</div>
-  <div class="acoes"><button class="bt" data-preco="${l.id}">Ver preços</button>${naLista ? "" : `<button class="bt leve" data-poe="${l.id}">Colocar na minha lista</button>`}</div></div></div>
+  <div class="acoes"><button class="bt" data-preco="${l.id}">Ver preços</button><button class="bt leve" data-ml="${l.id}">Mercado Livre e cupons</button>${naLista ? "" : `<button class="bt leve" data-poe="${l.id}">Colocar na minha lista</button>`}</div></div></div>
   <h2>Opiniões</h2>${lidos.length ? `<div class="posts">${lidos.map(post).join("")}</div>` : `<p>Ninguém escreveu sobre este livro ainda.</p>`}
   ${o.data.length === limite ? `<button class="bt leve" data-mais>Ver mais opiniões</button>` : ""}`;
 }
