@@ -117,17 +117,15 @@ footer{font-size:14px;color:var(--suave)}
 .barra .bt{flex:none}
 
 dialog{border:0;padding:0;color:var(--tinta)}
-#precos,#ml{width:min(540px,calc(100vw - 24px));border-radius:18px;padding:22px;max-height:90vh;overflow:auto}
+#precos{width:min(540px,calc(100vw - 24px));border-radius:18px;padding:22px;max-height:90vh;overflow:auto}
 dialog::backdrop{background:#3a111bc4}
 .cab{display:flex;gap:16px;margin-bottom:14px}
 .cab .capa{width:74px;flex:none}.cab .feita{padding:8px 6px 6px 14px}.cab .feita b{font-size:10px}.cab .feita span{display:none}
 .cab h2{font-size:24px}
 .lojas{display:grid;gap:10px}.lojas .bt{width:100%}
+.cupons{display:inline-flex;align-items:center;margin-top:8px}
 #precos h3{margin:20px 0 12px;font-size:18px}
 .declara{color:var(--suave);font-size:13px;margin:10px 0}
-.google{width:100%;margin-bottom:14px}
-#ml .google{text-align:center}#ml h3{margin:20px 0 4px;font-size:18px}
-.preco.ml{margin-top:6px}
 .dica{font-size:15px;color:var(--suave);margin-bottom:14px}
 #gira{width:100vw;height:100dvh;max-width:none;max-height:none;background:var(--cereja);color:#fff;text-align:center}
 #gira[open]{display:grid;place-content:center;justify-items:center;gap:20px}
@@ -231,7 +229,7 @@ footer a{color:var(--cereja)}
   <div class="heroi so-sorteio">
     <div>
       <h1>Sorteie o livro de cada mês do seu clube</h1>
-      <p>Coloque os livros que vocês querem ler, compare os preços e deixe a sorte montar o calendário.</p>
+      <p>Coloque os livros que vocês querem ler, veja onde comprar e deixe a sorte montar o calendário.</p>
       <div class="busca">
         <label for="q">Adicionar um livro</label>
         <input id="q" type="search" placeholder="Nome do livro ou autora" autocomplete="off">
@@ -276,7 +274,6 @@ footer a{color:var(--cereja)}
 <div class="barra so-sorteio"><div class="dentro"><p id="status" role="status"></p><button class="bt" id="sortear">Sortear</button></div></div>
 
 <dialog id="precos" aria-label="Onde encontrar o livro"></dialog>
-<dialog id="ml" aria-label="Comprar no Mercado Livre"></dialog>
 <dialog id="serie" aria-label="Ordem da série"></dialog>
 <dialog id="opiniao" aria-label="Sua opinião sobre o livro"></dialog>
 <dialog id="conta-caixa" aria-label="Sua conta"></dialog>
@@ -292,21 +289,20 @@ let familia = new URLSearchParams(location.search).has("familia");
 try { if (familia) localStorage.setItem("livro-da-vez-familia", "1"); else familia = localStorage.getItem("livro-da-vez-familia") === "1"; } catch {}
 const AMAZON_TAG = familia ? "" : "niellypinheir-20";
 const AVISO = "Como associada da Amazon, ganho com compras qualificadas.";
+const AVISO_ML = "Publicidade: também ganho comissão do Mercado Livre.";
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const semAcento = s => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
 const CORES = ["#762B3B","#6A6D43","#96602C","#A35E58","#4A2A3A","#5F5A3A"];
-const LOJAS = [
-  ["Amazon", q => "https://www.amazon.com.br/s?i=stripbooks&k=" + q + (AMAZON_TAG ? "&tag=" + AMAZON_TAG : "")],
-  ["Estante Virtual", q => "https://www.estantevirtual.com.br/busca?q=" + q],
-  ["Mercado Livre", q => "https://lista.mercadolivre.com.br/livro-" + semAcento(decodeURIComponent(q)).replace(/[^a-z0-9]+/g, "-")],
-  ["Magazine Luiza", q => "https://www.magazineluiza.com.br/busca/" + q + "/"],
-  ["Buscapé", q => "https://www.buscape.com.br/search?q=" + q],
+const LOJAS = [  // cada loja recebe o livro e a busca pronta; [nome, endereço, paga comissão]
+  ["Amazon", (l, q) => "https://www.amazon.com.br/s?i=stripbooks&k=" + q + (AMAZON_TAG ? "&tag=" + AMAZON_TAG : ""), !!AMAZON_TAG],
+  ["Mercado Livre", l => linkML(l) || ML_LIVROS, true],
+  ["Magalu", (l, q) => "https://www.magazineluiza.com.br/busca/" + q + "/", false],
 ];
 
 // Links de afiliada da Nielly no Mercado Livre, gerados no painel dela. Não mudar o endereço: o programa proíbe editar o link.
-// Ficam fora da janela de preços porque o programa proíbe publicidade comparando lojas.
+// O programa proíbe publicidade comparando produtos: aqui ficam só os nomes das lojas, sem preço nem "mais barato".
 const ML_LIVROS = "https://meli.la/2nTaEaW", ML_CUPONS = "https://www.mercadolivre.com.br/cupons";
 const ML = [
   ["amor em roma", "adams", "1BDL6fi"], ["para sempre seu", "jimenez", "24ZNBJS"], ["caraval", "garber", "2L9D76w"],
@@ -409,7 +405,7 @@ function globo(k, dentro = d.livros) {
   <path d="M376 180h24v52" stroke="#A8743D" stroke-width="12" stroke-linecap="round" stroke-linejoin="round" fill="none"/><circle cx="400" cy="240" r="14" fill="#fff"/></svg>`;
 }
 const botaoPreco = l => `<button class="preco" data-preco="${l.id}">Ver preços</button>`;
-const fichaLivro = l => `<h3>${esc(l.titulo)}</h3><p class="autor">${esc(l.autor)}</p>${botaoMedia(l)}${botaoPreco(l)}<button class="preco ml" data-ml="${l.id}">Mercado Livre e cupons</button><label class="lido"><input type="checkbox" data-comprado="${l.id}" ${l.comprado ? "checked" : ""}> Já comprei</label><div data-avalia="${l.id}">${avaliacao(l)}</div>`;
+const fichaLivro = l => `<h3>${esc(l.titulo)}</h3><p class="autor">${esc(l.autor)}</p>${botaoMedia(l)}${botaoPreco(l)}<label class="lido"><input type="checkbox" data-comprado="${l.id}" ${l.comprado ? "checked" : ""}> Já comprei</label><div data-avalia="${l.id}">${avaliacao(l)}</div>`;
 const estrelas = l => `<div class="estrelas" role="group" aria-label="Sua nota para ${esc(l.titulo)}">${[1,2,3,4,5].map(n => `<button data-nota="${l.id},${n}" aria-pressed="${n === l.nota}" aria-label="${n} ${n === 1 ? "estrela" : "estrelas"}">${n <= (l.nota || 0) ? "★" : "☆"}</button>`).join("")}</div>`;
 const avaliacao = l => estrelas(l) + `<button class="opina ${l.opiniao ? "tem" : ""}" data-opina="${l.id}" aria-label="${l.opiniao ? "Editar" : "Escrever"} opinião sobre ${esc(l.titulo)}">${l.opiniao ? "“" + esc(l.opiniao) + "”" : "Escrever opinião"}</button>`;
 
@@ -506,29 +502,14 @@ function abrirPrecos(id) {
   const q = encodeURIComponent((tituloCurto(l) + " " + l.autor).trim());
   $("precos").innerHTML = `<div class="cab"><div class="capa">${capa(l)}</div><div><h2>${esc(l.titulo)}</h2><p class="autor">${esc(l.autor)}</p></div></div>
   <h3>Encontre o seu livro em</h3>
-  <div class="lojas">${LOJAS.map(([n, u]) => `<a class="bt leve" href="${u(q)}" target="_blank" rel="noopener${n === "Amazon" && AMAZON_TAG ? " sponsored" : ""}">${n}</a>`).join("")}</div>
-  ${AMAZON_TAG ? `<p class="declara">${AVISO}</p>` : ""}<div class="acoes" style="margin-top:16px"><button class="bt" data-fecha>Pronto</button></div>`;
+  <div class="lojas">${LOJAS.map(([n, u, paga]) => `<a class="bt leve" href="${u(l, q)}" target="_blank" rel="noopener${paga ? " sponsored" : ""}"${n === "Mercado Livre" && !linkML(l) ? " data-copia" : ""}>${n}</a>`).join("")}</div>
+  ${linkML(l) ? "" : `<p class="declara">No Mercado Livre, cole o nome do livro na busca. Ele já vai copiado.</p>`}
+  <a class="fio cupons" href="${ML_CUPONS}" target="_blank" rel="noopener">Ver cupons do Mercado Livre</a>
+  <p class="declara">${AMAZON_TAG ? AVISO + " " : ""}${AVISO_ML}</p><div class="acoes" style="margin-top:16px"><button class="bt" data-fecha>Pronto</button></div>`;
+  $("precos").querySelector("[data-copia]")?.addEventListener("click", () => navigator.clipboard?.writeText((tituloCurto(l) + " " + l.autor).trim()).catch(() => {}));
   $("precos").showModal();
 }
 $("precos").addEventListener("click", e => { if (e.target === $("precos") || e.target.closest("[data-fecha]")) $("precos").close(); });
-
-/* ---------- Mercado Livre e cupons ---------- */
-document.addEventListener("click", e => {
-  const b = e.target.closest("[data-ml]"), l = b && livro(b.dataset.ml); if (!l) return;
-  const u = linkML(l), nome = esc(tituloCurto(l));
-  $("ml").innerHTML = `<div class="cab"><div class="capa">${capa(l)}</div><div><h2>${esc(l.titulo)}</h2><p class="autor">${esc(l.autor)}</p></div></div>
-  ${u ? `<a class="bt google" href="${u}" target="_blank" rel="noopener sponsored">Comprar no Mercado Livre ↗</a><p class="dica">Este livro aparece em destaque. Toque em “Ir para produto” para ver o preço e o frete.</p>`
-    : `<a class="bt google" href="${ML_LIVROS}" data-copia="${esc((tituloCurto(l) + " " + (l.autor || "")).trim())}" target="_blank" rel="noopener sponsored">Procurar no Mercado Livre ↗</a><p class="dica">O nome do livro é copiado para você. Quando a loja abrir, cole na busca de lá para achar “${nome}”.</p>`}
-  <h3>Cupom de desconto</h3><p class="dica">Os cupons mudam sempre e nem todo livro aceita. Ative o que servir para o seu livro e depois volte aqui para abrir a loja.</p>
-  <a class="bt leve google" href="${ML_CUPONS}" target="_blank" rel="noopener">Ver cupons do Mercado Livre ↗</a>
-  <p class="declara">Publicidade. Link de afiliada: o Clube do Livro pode ganhar comissão se você comprar por ele.</p>
-  <div class="acoes" style="margin-top:16px"><button class="bt" data-fecha>Pronto</button></div>`;
-  $("ml").showModal();
-});
-$("ml").addEventListener("click", e => {
-  const c = e.target.closest("[data-copia]"); if (c) navigator.clipboard?.writeText(c.dataset.copia).catch(() => {});
-  if (e.target === $("ml") || e.target.closest("[data-fecha]")) $("ml").close();
-});
 
 /* ---------- escolher o livro anterior ---------- */
 let naOrdem, listaDaOrdem;
@@ -984,7 +965,7 @@ async function verLivro(chave, quieto) {
   alvo.innerHTML = `<button class="fio" data-vai="comunidade">← Todos os livros</button>
   <div class="fichona"><div class="capa">${capa(l)}</div><div><h2>${esc(l.titulo)}</h2><p class="autor">${esc(l.autor)}</p><p class="media">${textoMedia(n.data) || "Ainda sem notas"}</p>
   <p style="margin-top:18px;font-weight:700">Sua nota</p><div data-avalia="${l.id}">${avaliacao(l)}</div>
-  <div class="acoes"><button class="bt" data-preco="${l.id}">Ver preços</button><button class="bt leve" data-ml="${l.id}">Mercado Livre e cupons</button>${naLista ? "" : `<button class="bt leve" data-poe="${l.id}">Colocar na minha lista</button>`}</div></div></div>
+  <div class="acoes"><button class="bt" data-preco="${l.id}">Ver preços</button>${naLista ? "" : `<button class="bt leve" data-poe="${l.id}">Colocar na minha lista</button>`}</div></div></div>
   <h2>Opiniões</h2>${lidos.length ? `<div class="posts">${lidos.map(post).join("")}</div>` : `<p>Ninguém escreveu sobre este livro ainda.</p>`}
   ${o.data.length === limite ? `<button class="bt leve" data-mais>Ver mais opiniões</button>` : ""}`;
 }
