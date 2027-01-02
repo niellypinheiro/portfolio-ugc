@@ -123,7 +123,6 @@ dialog::backdrop{background:#3a111bc4}
 .cab .capa{width:74px;flex:none}.cab .feita{padding:8px 6px 6px 14px}.cab .feita b{font-size:10px}.cab .feita span{display:none}
 .cab h2{font-size:24px}
 .lojas{display:grid;gap:10px}.lojas .bt{width:100%}
-.cupons{display:inline-flex;align-items:center;margin-top:8px}
 #precos h3{margin:20px 0 12px;font-size:18px}
 .declara{color:var(--suave);font-size:13px;margin:10px 0}
 .dica{font-size:15px;color:var(--suave);margin-bottom:14px}
@@ -303,7 +302,7 @@ const LOJAS = [  // cada loja recebe o livro e a busca pronta; [nome, endereço,
 
 // Links de afiliada da Nielly no Mercado Livre, gerados no painel dela. Não mudar o endereço: o programa proíbe editar o link.
 // O programa proíbe publicidade comparando produtos: aqui ficam só os nomes das lojas, sem preço nem "mais barato".
-const ML_LIVROS = "https://meli.la/2nTaEaW", ML_CUPONS = "https://www.mercadolivre.com.br/cupons";
+const ML_LIVROS = "https://meli.la/2nTaEaW";
 const ML = [
   ["amor em roma", "adams", "1BDL6fi"], ["para sempre seu", "jimenez", "24ZNBJS"], ["caraval", "garber", "2L9D76w"],
   ["a noiva do capitao", "dare", "2hE9oZx"], ["orgulho e preconceito", "austen", "2iPURMU"], ["o massacre da familia hope", "sager", "2XrH5P2"],
@@ -504,7 +503,6 @@ function abrirPrecos(id) {
   <h3>Encontre o seu livro em</h3>
   <div class="lojas">${LOJAS.map(([n, u, paga]) => `<a class="bt leve" href="${u(l, q)}" target="_blank" rel="noopener${paga ? " sponsored" : ""}"${n === "Mercado Livre" && !linkML(l) ? " data-copia" : ""}>${n}</a>`).join("")}</div>
   ${linkML(l) ? "" : `<p class="declara">No Mercado Livre, cole o nome do livro na busca. Ele já vai copiado.</p>`}
-  <a class="fio cupons" href="${ML_CUPONS}" target="_blank" rel="noopener">Ver cupons do Mercado Livre</a>
   <p class="declara">${AMAZON_TAG ? AVISO + " " : ""}${AVISO_ML}</p><div class="acoes" style="margin-top:16px"><button class="bt" data-fecha>Pronto</button></div>`;
   $("precos").querySelector("[data-copia]")?.addEventListener("click", () => navigator.clipboard?.writeText((tituloCurto(l) + " " + l.autor).trim()).catch(() => {}));
   $("precos").showModal();
