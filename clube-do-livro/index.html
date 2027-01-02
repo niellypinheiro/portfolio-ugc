@@ -5,7 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Clube do Livro</title>
 <meta name="description" content="Monte a lista do seu clube do livro, veja onde comprar e sorteie o livro de cada mês.">
-<link rel="icon" href="/clube/marca/icone.png">
+<link rel="icon" type="image/png" sizes="192x192" href="/clube/marca/app-192.png">
+<link rel="icon" type="image/png" sizes="512x512" href="/clube/marca/app-512.png">
 <link rel="manifest" href="/clube/app.webmanifest">
 <link rel="apple-touch-icon" href="/clube/marca/app-180.png">
 <meta name="apple-mobile-web-app-title" content="Clube do Livro">
@@ -922,7 +923,7 @@ function rota() {
   const chave = chaveNaTela(), com = !!chave || location.hash === "#comunidade", noC = /^#clube(=|$)/.test(location.hash), onde = com ? "comunidade" : noC ? "clube" : "";
   document.body.classList.toggle("com", com); document.body.classList.toggle("clube", noC);
   document.querySelectorAll(".menu [data-vai]").forEach(b => b.toggleAttribute("aria-current", b.dataset.vai === onde));
-  document.title = (com ? "Comunidade | " : noC ? "Meu clube | " : "") + "Clube do Livro";
+  document.title = "Clube do Livro" + (com ? " | Comunidade" : noC ? " | Meu clube" : "");
   limite = 20; if (chave) verLivro(chave); else if (com) verComunidade(); else if (noC) verClube(); else telaAtual++;
 }
 const fixas = n => n ? `<span class="fixas" role="img" aria-label="${quantos(n, "estrela", "estrelas")}">${"★".repeat(n)}${"☆".repeat(5 - n)}</span>` : "";
